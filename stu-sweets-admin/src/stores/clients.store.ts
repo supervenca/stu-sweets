@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import api from "../api/httpClient";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 export type Client = {
   id: number;
@@ -57,8 +58,8 @@ export const useClientsStore = create<ClientsState>((set) => ({
           c.id === id ? res.data : c
         ),
       }));
-    } catch {
-      set({ error: "Failed to update client" });
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, "Failed to update client"));
     }
   },
 

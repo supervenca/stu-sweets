@@ -13,6 +13,7 @@ import { useCakeConfigStore } from "../stores/cakeConfig.store";
 
 import { useResponsive, TABLE_CONFIG } from "../shared/responsive";
 import { getImageUrl } from "../shared/utils/getImageUrl";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 import type { CakeConfigPayload } from "../types/cakeConfig.types";
 import { getCakeConfig } from "../api/cakeConfig.api";
@@ -84,6 +85,12 @@ const ProductsPage = () => {
     fetchSubCategories();
   }, [fetchProducts, fetchCategories, fetchSubCategories]);
 
+  useEffect(() => {
+    if (error) {
+      message.error(error);
+    }
+  }, [error]);
+
   // CREATE
   const handleCreate = async () => {
     if (!name.trim() || !price || price <= 0) return;
@@ -108,8 +115,11 @@ const ProductsPage = () => {
       setPrice(null);
       setCategoryId(null);
       setSubCategoryId(null);
-    } catch {
-      message.error({ content: "Failed to add product", key });
+    } catch (err) {
+      message.error({
+        content: getApiErrorMessage(err, "Failed to add product"),
+        key,
+      });
     }
   };
 
@@ -132,8 +142,11 @@ const ProductsPage = () => {
       message.success({ content: "Updated!", key });
 
       setEditingId(null);
-    } catch {
-      message.error({ content: "Failed", key });
+    } catch (err) {
+      message.error({
+        content: getApiErrorMessage(err, "Failed to update product"),
+        key,
+      });
     }
 
     setPendingId(null);
@@ -148,8 +161,11 @@ const ProductsPage = () => {
     try {
       await deleteProduct(id);
       message.success({ content: "Deleted", key });
-    } catch {
-      message.error({ content: "Failed", key });
+    } catch (err) {
+      message.error({
+        content: getApiErrorMessage(err, "Failed to delete product"),
+        key,
+      });
     }
   };
 
@@ -164,8 +180,8 @@ const ProductsPage = () => {
     message.success("Image uploaded");
 
     await fetchProducts();
-  } catch {
-    message.error("Failed to upload image");
+  } catch (err) {
+    message.error(getApiErrorMessage(err, "Failed to upload image"));
   }
 };
 
@@ -178,8 +194,8 @@ const handleDeleteImage = async (
     message.success("Image deleted");
 
     await fetchProducts();
-  } catch {
-    message.error("Failed to delete image");
+  } catch (err) {
+    message.error(getApiErrorMessage(err, "Failed to delete image"));
   }
 };
 
@@ -216,14 +232,18 @@ const openCakeConfig = async (product: Product) => {
 const handleSaveCakeConfig = async () => {
   if (!selectedProduct) return;
 
-  await saveCakeConfig(
-    selectedProduct.id,
-    configForm
-  );
+  try {
+    await saveCakeConfig(
+      selectedProduct.id,
+      configForm
+    );
 
-  message.success("Cake config saved");
+    message.success("Cake config saved");
 
-  setCakeConfigOpen(false);
+    setCakeConfigOpen(false);
+  } catch (err) {
+    message.error(getApiErrorMessage(err, "Failed to save cake config"));
+  }
 };
 
   // TABLE
@@ -429,7 +449,7 @@ const handleSaveCakeConfig = async () => {
                 setEditingData({
                   name: record.name,
                   price: record.price,
-                  description: record.description,
+                  description: record.description ?? "",
                   categoryId: record.categoryId,
                   subCategoryId: record.subCategoryId ?? null,
                 });
@@ -451,7 +471,6 @@ const handleSaveCakeConfig = async () => {
     },
   ];
 
-  if (error) return <Text type="danger">{error}</Text>;
 
   return (
     <div style={{ padding: 20 }}>
@@ -652,10 +671,15 @@ const handleSaveCakeConfig = async () => {
         <Button
           danger
           onClick={async () => {
-            if (!selectedProduct) return
-            await removeCakeConfig(selectedProduct.id);
-            message.success("Cake config removed");
-            setCakeConfigOpen(false);
+            if (!selectedProduct) return;
+
+            try {
+              await removeCakeConfig(selectedProduct.id);
+              message.success("Cake config removed");
+              setCakeConfigOpen(false);
+            } catch (err) {
+              message.error(getApiErrorMessage(err, "Failed to remove cake config"));
+            }
           }}
         >
           Delete config

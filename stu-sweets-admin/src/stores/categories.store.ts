@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import api from "../api/httpClient";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 export type Category = {
   id: number;
@@ -47,8 +48,8 @@ export const useCategoriesStore = create<CategoriesState>((set) => ({
       set((state) => ({
         categories: [...state.categories, res.data],
       }));
-    } catch {
-      set({ error: "Failed to create category" });
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, "Failed to create category"));
     }
   },
 
@@ -64,8 +65,8 @@ export const useCategoriesStore = create<CategoriesState>((set) => ({
           c.id === id ? res.data : c
         ),
       }));
-    } catch {
-      set({ error: "Failed to update category" });
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, "Failed to update category"));
     }
   },
 
@@ -75,8 +76,8 @@ export const useCategoriesStore = create<CategoriesState>((set) => ({
       set((state) => ({
         categories: state.categories.filter((c) => c.id !== id),
       }));
-    } catch {
-      set({ error: "Failed to delete category" });
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, "Failed to delete category"));
     }
   },
 }));

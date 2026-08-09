@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import api from "../api/httpClient";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 export type PickupDay = {
   date: string;
@@ -80,8 +81,8 @@ export const usePickupStore = create<PickupState>((set) => ({
   try {
     await api.patch(`/internal/pickup/slot/${date}`, data);
     await usePickupStore.getState().fetchCalendar();
-  } catch {
-    set({ error: "Failed to update slot" });
+  } catch (err) {
+    throw new Error(getApiErrorMessage(err, "Failed to update slot"));
   }
 },
 
@@ -111,10 +112,8 @@ export const usePickupStore = create<PickupState>((set) => ({
       set({
         settings: res.data,
       });
-    } catch {
-      set({
-        error: "Failed to update settings",
-      });
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, "Failed to update settings"));
     }
   },
 }));

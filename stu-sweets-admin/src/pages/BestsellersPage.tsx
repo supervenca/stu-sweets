@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Row, Col, Table, Select, Button, Typography, Tag } from "antd";
+import { Row, Col, Table, Select, Button, Typography, Tag, message } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useProductsStore } from "../stores/products.store";
 import type { Product } from "../stores/products.store";
 import { TABLE_CONFIG, tableCellStyle, useResponsive } from "../shared/responsive";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 const { Title, Text } = Typography;
 
@@ -36,6 +37,14 @@ const BestsellersPage = () => {
     (p) => !p.isBestseller
   );
 
+  const handleToggleBestseller = async (id: number, value: boolean) => {
+    try {
+      await toggleBestseller(id, value);
+    } catch (err) {
+      message.error(getApiErrorMessage(err, "Failed to update bestseller status"));
+    }
+  };
+
   const columns: ColumnsType<Product> = [
     {
       title: "Name",
@@ -65,7 +74,7 @@ const BestsellersPage = () => {
         <Button
           danger
           onClick={() =>
-            toggleBestseller(record.id, false)
+            handleToggleBestseller(record.id, false)
           }
         >
           Remove
@@ -99,7 +108,7 @@ const BestsellersPage = () => {
             disabled={!selectedId}
             onClick={() => {
                 if (selectedId) {
-                toggleBestseller(selectedId, true);
+                handleToggleBestseller(selectedId, true);
                 setSelectedId(null);
                 }
             }}

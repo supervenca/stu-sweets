@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import api from "../api/httpClient";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 export type Product = {
   id: number;
@@ -62,30 +63,26 @@ export const useProductsStore = create<ProductsState>((set) => ({
   },
 
   createProduct: async (data) => {
-    //console.log("Creating product with data:", data);
     try {
       const res = await api.post("/internal/products", data);
-      //console.log("Response from server:", res.data);
       set((state) => ({
         products: [...state.products, res.data],
       }));
-    } catch {
-      set({ error: "Failed to create product" });
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, "Failed to create product"));
     }
   },
 
   updateProduct: async (id, data) => {
-    console.log("Updating product", id, "with data:", data);
     try {
       const res = await api.patch(`/internal/products/${id}`, data);
-      //console.log("Response from server:", res.data);
       set((state) => ({
         products: state.products.map((p) =>
           p.id === id ? res.data : p
         ),
       }));
-    } catch {
-      set({ error: "Failed to update product" });
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, "Failed to update product"));
     }
   },
 
@@ -103,8 +100,8 @@ export const useProductsStore = create<ProductsState>((set) => ({
         p.id === id ? res.data : p
       ),
     }));
-  } catch {
-    set({ error: "Failed to update bestseller" });
+  } catch (err) {
+    throw new Error(getApiErrorMessage(err, "Failed to update bestseller status"));
   }
 },
 
@@ -122,10 +119,8 @@ export const useProductsStore = create<ProductsState>((set) => ({
           p.id === id ? res.data : p
         ),
       }));
-    } catch {
-      set({
-        error: "Failed to update recommendation",
-      });
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, "Failed to update recommendation"));
     }
   },
 
@@ -135,8 +130,8 @@ export const useProductsStore = create<ProductsState>((set) => ({
       set((state) => ({
         products: state.products.filter((p) => p.id !== id),
       }));
-    } catch {
-      set({ error: "Failed to delete product" });
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, "Failed to delete product"));
     }
   },
 }));

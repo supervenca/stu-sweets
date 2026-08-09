@@ -1,5 +1,6 @@
 import {carouselApi} from "../api/carousel.api.ts";
 import { create } from "zustand";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 
 export type CarouselSlide = {
@@ -32,8 +33,8 @@ export const useCarouselStore = create<CarouselStore>((set) => ({
       try {
         const res = await carouselApi.fetchSlides();
         set({ slides: res.data, loading: false });
-      } catch (error) {
-        set({ loading: false, error: (error as Error).message });
+      } catch {
+        set({ loading: false, error: "Failed to load slides" });
       }
     },
 
@@ -44,8 +45,8 @@ export const useCarouselStore = create<CarouselStore>((set) => ({
     set((state) => ({
       slides: [...state.slides, res.data],
     }));
-  } catch (error) {
-    set({ error: (error as Error).message, loading: false });
+  } catch (err) {
+    throw new Error(getApiErrorMessage(err, "Failed to upload slide"));
   }
 },
 
@@ -56,8 +57,8 @@ export const useCarouselStore = create<CarouselStore>((set) => ({
             const res = await carouselApi.fetchSlides();
 
             set({ slides: res.data });
-        } catch (error) {
-            set({ error: (error as Error).message });
+        } catch (err) {
+            throw new Error(getApiErrorMessage(err, "Failed to delete slide"));
         }
     },
 
@@ -70,8 +71,8 @@ export const useCarouselStore = create<CarouselStore>((set) => ({
                 s.id === id ? res.data : s
             ),
             }));
-        } catch (error) {
-        set({error: (error as Error).message});
+        } catch (err) {
+        throw new Error(getApiErrorMessage(err, "Failed to update slide"));
         }
     },
 
@@ -83,8 +84,8 @@ export const useCarouselStore = create<CarouselStore>((set) => ({
             set({
             slides: res.data,
             });
-        } catch (error) {
-            set({ error: (error as Error).message });
+        } catch (err) {
+            throw new Error(getApiErrorMessage(err, "Failed to move slide"));
         }
     },
 
@@ -96,8 +97,8 @@ export const useCarouselStore = create<CarouselStore>((set) => ({
             set({
             slides: res.data,
             });
-        } catch (error) {
-            set({ error: (error as Error).message });
+        } catch (err) {
+            throw new Error(getApiErrorMessage(err, "Failed to move slide"));
         }
     },
 }));

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Row, Col, Table, Select, Button, Typography, Tag } from "antd";
+import { Row, Col, Table, Select, Button, Typography, Tag, message } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useProductsStore } from "../stores/products.store";
 import type { Product } from "../stores/products.store";
 import { TABLE_CONFIG, tableCellStyle, useResponsive } from "../shared/responsive";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 const { Title, Text } = Typography;
 
@@ -36,6 +37,14 @@ const CartRecommendationPage = () => {
     (p) => !p.isCartRecommendation
   );
 
+  const handleToggleRecommendation = async (id: number, value: boolean) => {
+    try {
+      await toggleRecommendation(id, value);
+    } catch (err) {
+      message.error(getApiErrorMessage(err, "Failed to update recommendation"));
+    }
+  };
+
   const columns: ColumnsType<Product> = [
     {
       title: "Name",
@@ -62,7 +71,7 @@ const CartRecommendationPage = () => {
       render: (_, record) => (
         <Button
           danger
-          onClick={() => toggleRecommendation(record.id, false)}
+          onClick={() => handleToggleRecommendation(record.id, false)}
           loading={loading}
         >
           Remove
@@ -96,7 +105,7 @@ const CartRecommendationPage = () => {
             disabled={!selectedId}
             onClick={() => {
                 if (selectedId) {
-                toggleRecommendation(selectedId, true);
+                handleToggleRecommendation(selectedId, true);
                 setSelectedId(null);
                 }
             }}

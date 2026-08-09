@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Table, Button, Tag, Space, Select, Input, Typography } from "antd";
+import { Table, Button, Tag, Space, Select, Input, Typography, message } from "antd";
 import type { ColumnsType } from "antd/es/table";
 
 import { useClientsStore, type Client } from "../stores/clients.store";
 
 import { useResponsive, TABLE_CONFIG } from "../shared/responsive";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 const { Option } = Select;
 const { Title, Text } = Typography;
@@ -23,6 +24,20 @@ export default function ClientsPage() {
   useEffect(() => {
     fetchClients();
   }, []);
+
+  useEffect(() => {
+    if (error) {
+      message.error(error);
+    }
+  }, [error]);
+
+  const handleToggleBlacklist = async (id: number, blacklist: boolean) => {
+    try {
+      await toggleBlacklist(id, blacklist);
+    } catch (err) {
+      message.error(getApiErrorMessage(err, "Failed to update client"));
+    }
+  };
 
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
@@ -112,7 +127,7 @@ export default function ClientsPage() {
         <Button
           danger={!record.blacklist}
           onClick={() =>
-            toggleBlacklist(record.id, !record.blacklist)
+            handleToggleBlacklist(record.id, !record.blacklist)
           }
         >
           {record.blacklist ? "Unblock" : "Block"}
@@ -120,8 +135,6 @@ export default function ClientsPage() {
       ),
     },
   ];
-
-  if (error) return <Text type="danger">{error}</Text>;
 
   return (
     <div style={{ padding: 20 }}>

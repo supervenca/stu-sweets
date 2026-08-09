@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import api from "../api/httpClient";
-import type { AxiosError } from "axios";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 export interface User {
   id: number;
@@ -38,9 +38,9 @@ export const useUsersStore = create<UsersState>((set) => ({
     try {
       const res = await api.get("/internal/users");
       set({ users: res.data, loading: false });
-    } catch {
+    } catch (err) {
       set({ loading: false });
-      throw new Error("Failed to load users");
+      throw new Error(getApiErrorMessage(err, "Failed to load users"));
     }
   },
 
@@ -49,10 +49,7 @@ export const useUsersStore = create<UsersState>((set) => ({
       await api.post("/internal/users", data);
       await useUsersStore.getState().fetchUsers();
     } catch (err) {
-      const error = err as AxiosError<{ message: string }>;
-      throw new Error(
-        error?.response?.data?.message || "Failed to create user"
-      );
+      throw new Error(getApiErrorMessage(err, "Failed to create user"));
     }
   },
 
@@ -61,10 +58,7 @@ export const useUsersStore = create<UsersState>((set) => ({
       await api.put(`/internal/users/${id}`, data);
       await useUsersStore.getState().fetchUsers();
     } catch (err) {
-      const error = err as AxiosError<{ message: string }>;
-      throw new Error(
-        error?.response?.data?.message || "Failed to update user"
-      );
+      throw new Error(getApiErrorMessage(err, "Failed to update user"));
     }
   },
 
@@ -75,10 +69,7 @@ export const useUsersStore = create<UsersState>((set) => ({
         users: state.users.filter((u) => u.id !== id),
       }));
     } catch (err) {
-      const error = err as AxiosError<{ message: string }>;
-      throw new Error(
-        error?.response?.data?.message || "Failed to delete user"
-      );
+      throw new Error(getApiErrorMessage(err, "Failed to delete user"));
     }
   },
 }));

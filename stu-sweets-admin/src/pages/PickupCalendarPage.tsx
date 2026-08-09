@@ -15,6 +15,7 @@ import {
 } from "antd";
 
 import { usePickupStore, type PickupDay } from "../stores/pickup.store";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 const { Title } = Typography;
 
@@ -26,7 +27,7 @@ type SelectedSlot = {
 };
 
 const PickupCalendarPage = () => {
-  const { calendar, settings, initialLoading, fetchCalendar, updateSlot, fetchSettings, updateSettings } =
+  const { calendar, settings, initialLoading, error, fetchCalendar, updateSlot, fetchSettings, updateSettings } =
     usePickupStore();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -56,6 +57,12 @@ const PickupCalendarPage = () => {
 
     return () => clearInterval(interval);
   }, [fetchCalendar, fetchSettings]);
+
+  useEffect(() => {
+    if (error) {
+      message.error(error);
+    }
+  }, [error]);
 
   useEffect(() => {
   if (!settings) return;
@@ -104,8 +111,8 @@ const PickupCalendarPage = () => {
       setSelected(null);
 
       await fetchCalendar();
-    } catch {
-      message.error("Failed to update slot");
+    } catch (err) {
+      message.error(getApiErrorMessage(err, "Failed to update slot"));
     }
   };
 
@@ -119,8 +126,8 @@ const PickupCalendarPage = () => {
     await fetchCalendar();
 
     message.success("Settings updated");
-  } catch {
-    message.error("Failed to update settings");
+  } catch (err) {
+    message.error(getApiErrorMessage(err, "Failed to update settings"));
   }
 };
 

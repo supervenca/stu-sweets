@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import api from "../api/httpClient";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 export interface OrderItem {
   id: number;
@@ -79,8 +80,7 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
         orders: sorted,
         loading: false,
       });
-    } catch (err) {
-      console.error(err);
+    } catch {
       set({
         error: "Failed to load orders",
         loading: false,
@@ -96,8 +96,7 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
         orders: state.orders.map((o) => (o.id === id ? { ...o, ...data } : o)),
       }));
     } catch (err) {
-      console.error(err);
-      set({ error: "Failed to update order" });
+      throw new Error(getApiErrorMessage(err, "Failed to update order"));
     }
   },
 
@@ -109,8 +108,7 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
         orders: state.orders.filter((o) => o.id !== id),
       }));
     } catch (err) {
-      console.error(err);
-      set({ error: "Failed to delete order" });
+      throw new Error(getApiErrorMessage(err, "Failed to delete order"));
     }
   },
 

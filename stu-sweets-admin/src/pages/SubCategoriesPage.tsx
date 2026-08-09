@@ -21,6 +21,7 @@ import {
   tableCellStyle,
   useResponsive,
 } from "../shared/responsive";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 const { Title, Text } = Typography;
 
@@ -66,6 +67,12 @@ const SubCategoriesPage = () => {
     fetchCategories();
   }, [fetchSubCategories, fetchCategories]);
 
+  useEffect(() => {
+    if (error) {
+      message.error(error);
+    }
+  }, [error]);
+
   // CREATE
   const handleCreate = async () => {
     if (isAddDisabled) return;
@@ -81,8 +88,11 @@ const SubCategoriesPage = () => {
 
       setName("");
       setCategoryId(null);
-    } catch {
-      message.error({ content: "Failed to create sub-category", key });
+    } catch (err) {
+      message.error({
+        content: getApiErrorMessage(err, "Failed to create sub-category"),
+        key,
+      });
     }
   };
 
@@ -107,8 +117,11 @@ const SubCategoriesPage = () => {
       setEditingId(null);
       setEditingName("");
       setEditingCategoryId(null);
-    } catch {
-      message.error({ content: "Failed to update sub-category", key });
+    } catch (err) {
+      message.error({
+        content: getApiErrorMessage(err, "Failed to update sub-category"),
+        key,
+      });
     } finally {
       setPendingId(null);
     }
@@ -124,8 +137,11 @@ const SubCategoriesPage = () => {
       await deleteSubCategory(id);
 
       message.success({ content: "Sub-category deleted", key });
-    } catch {
-      message.error({ content: "Failed to delete sub-category", key });
+    } catch (err) {
+      message.error({
+        content: getApiErrorMessage(err, "Failed to delete sub-category"),
+        key,
+      });
     }
   };
 
@@ -219,8 +235,6 @@ const SubCategoriesPage = () => {
         ),
     },
   ];
-
-  if (error) return <Text type="danger">{error}</Text>;
 
   return (
     <div style={{ padding: 20 }}>

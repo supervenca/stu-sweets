@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import api from "../api/httpClient";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 export type SubCategory = {
   id: number;
@@ -49,8 +50,8 @@ export const useSubCategoriesStore = create<SubCategoriesState>((set) => ({
       set((state) => ({
         subCategories: [...state.subCategories, res.data],
       }));
-    } catch {
-      set({ error: "Failed to create sub-category" });
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, "Failed to create sub-category"));
     }
   },
 
@@ -66,8 +67,8 @@ export const useSubCategoriesStore = create<SubCategoriesState>((set) => ({
           sc.id === id ? res.data : sc
         ),
       }));
-    } catch {
-      set({ error: "Failed to update sub-category" });
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, "Failed to update sub-category"));
     }
   },
 
@@ -77,8 +78,8 @@ export const useSubCategoriesStore = create<SubCategoriesState>((set) => ({
       set((state) => ({
         subCategories: state.subCategories.filter((sc) => sc.id !== id),
       }));
-    } catch {
-      set({ error: "Failed to delete sub-category" });
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, "Failed to delete sub-category"));
     }
   },
 }));

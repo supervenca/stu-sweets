@@ -5,6 +5,7 @@ import { Row, Col, Table, Input, Button, Space, Popconfirm, Typography, message,
 import type { ColumnsType } from "antd/es/table";
 
 import { TABLE_CONFIG, tableCellStyle, useResponsive } from "../shared/responsive";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 const { Title, Text } = Typography;
 
@@ -45,6 +46,12 @@ const CategoriesPage = () => {
     fetchCategories();
   }, []);
 
+  useEffect(() => {
+    if (error) {
+      message.error(error);
+    }
+  }, [error]);
+
   const handleCreate = async () => {
     if (!name.trim()) return;
 
@@ -58,8 +65,11 @@ const CategoriesPage = () => {
       setName("");
       setRequiresPickupSlot(false);
       setRequiresCakeOptions(false);
-    } catch {
-      message.error({ content: "Failed to create category", key });
+    } catch (err) {
+      message.error({
+        content: getApiErrorMessage(err, "Failed to create category"),
+        key,
+      });
     }
   };
 
@@ -82,8 +92,11 @@ const CategoriesPage = () => {
     message.success({ content: "Category updated", key });
 
     setEditingId(null);
-  } catch {
-    message.error({ content: "Failed to update category", key });
+  } catch (err) {
+    message.error({
+      content: getApiErrorMessage(err, "Failed to update category"),
+      key,
+    });
   }
 
   setPendingId(null);
@@ -97,8 +110,11 @@ const CategoriesPage = () => {
     try {
       await deleteCategory(id);
       message.success({ content: "Category deleted", key });
-    } catch {
-      message.error({ content: "Failed to delete category", key });
+    } catch (err) {
+      message.error({
+        content: getApiErrorMessage(err, "Failed to delete category"),
+        key,
+      });
     }
   };
 
@@ -221,8 +237,6 @@ const CategoriesPage = () => {
         ),
     },
   ];
-
-  if (error) return <Text type="danger">{error}</Text>;
 
   return (
     <div style={{ padding: 20 }}>

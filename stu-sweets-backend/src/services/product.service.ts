@@ -27,13 +27,23 @@ export async function getProductById(id: number) {
 
 export async function createProduct(data: CreateProductDto) {
 
+  if (data.categoryId != null) {
+    const category = await prisma.category.findUnique({
+      where: { id: data.categoryId },
+    });
+
+    if (!category) {
+      throw new HttpError(400, "Invalid category");
+    }
+  }
+
   if (data.subCategoryId) {
     const subCategory = await prisma.subCategory.findUnique({
       where: { id: data.subCategoryId },
     });
 
     if (!subCategory || subCategory.categoryId !== data.categoryId) {
-      throw new Error("Invalid subcategory for selected category");
+      throw new HttpError(400, "Invalid subcategory for selected category");
     }
   }
   return prisma.product.create({
@@ -53,16 +63,41 @@ export async function createProduct(data: CreateProductDto) {
 
 export async function updateProduct(id: number, data: UpdateProductDto) {
 
+  let newCategory: { requiresCakeOptions: boolean } | null = null;
+
+  if (data.categoryId != null) {
+    const category = await prisma.category.findUnique({
+      where: { id: data.categoryId },
+    });
+
+    if (!category) {
+      throw new HttpError(400, "Invalid category");
+    }
+    newCategory = category;
+  }
+
   if (data.subCategoryId) {
     const subCategory = await prisma.subCategory.findUnique({
       where: { id: data.subCategoryId },
     });
-    if (!subCategory || subCategory.categoryId !== data.categoryId) {
-      throw new Error("Invalid subcategory for selected category");
+
+    // categoryId не передан в PATCH — сверяемся с текущей категорией товара, а не с undefined
+    let effectiveCategoryId = data.categoryId;
+    if (effectiveCategoryId === undefined) {
+      const product = await prisma.product.findUnique({ where: { id } });
+      if (!product) {
+        throw new HttpError(404, "Product not found");
+      }
+      effectiveCategoryId = product.categoryId;
+    }
+
+    if (!subCategory || subCategory.categoryId !== effectiveCategoryId) {
+      throw new HttpError(400, "Invalid subcategory for selected category");
     }
   }
 
-  return prisma.product.update({
+  try {
+    const updated = await prisma.product.update({
     where: { id },
     data: {
   ...(data.name !== undefined && {
@@ -93,13 +128,40 @@ export async function updateProduct(id: number, data: UpdateProductDto) {
     isCartRecommendation: data.isCartRecommendation,
   }),
 },
-    include: { category: true, subCategory: true },
-  });
+      include: { category: true, subCategory: true },
+    });
+
+    // категория сменилась на не поддерживающую cake-опции (или снята) — конфиг больше не актуален
+    if (data.categoryId !== undefined && !newCategory?.requiresCakeOptions) {
+      await prisma.cakeConfig.deleteMany({ where: { productId: id } });
+    }
+
+    return updated;
+  } catch (e: any) {
+    if (e.code === "P2025") {
+      throw new HttpError(404, "Product not found");
+    }
+    throw e;
+  }
 }
 
 export async function deleteProduct(id: number) {
+  const orderItemsCount = await prisma.orderItem.count({
+    where: { productId: id },
+  });
+
+  if (orderItemsCount > 0) {
+    throw new HttpError(
+      409,
+      "Cannot delete product: it has already been ordered"
+    );
+  }
+
   try {
-    return await prisma.product.delete({ where: { id } });
+    return await prisma.$transaction(async (tx) => {
+      await tx.cakeConfig.deleteMany({ where: { productId: id } });
+      return tx.product.delete({ where: { id } });
+    });
   } catch (e: any) {
     if (e.code === "P2025") {
       throw new HttpError(404, "Product not found");

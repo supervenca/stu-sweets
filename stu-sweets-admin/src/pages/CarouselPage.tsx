@@ -21,6 +21,7 @@ import {
 
 import { useCarouselStore } from "../stores/carousel.store";
 import { getImageUrl } from "../shared/utils/getImageUrl";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 const { Title, Text } = Typography;
 
@@ -41,6 +42,12 @@ const CarouselPage = () => {
     fetchSlides();
   }, [fetchSlides]);
 
+  useEffect(() => {
+    if (error) {
+      message.error(error);
+    }
+  }, [error]);
+
   const handleUpload = async (file: File) => {
     const key = "upload-slide";
 
@@ -56,9 +63,9 @@ const CarouselPage = () => {
         content: "Slide uploaded",
         key,
       });
-    } catch {
+    } catch (err) {
       message.error({
-        content: "Upload failed",
+        content: getApiErrorMessage(err, "Upload failed"),
         key,
       });
     }
@@ -81,21 +88,37 @@ const CarouselPage = () => {
         content: "Slide deleted",
         key,
       });
-    } catch {
+    } catch (err) {
       message.error({
-        content: "Delete failed",
+        content: getApiErrorMessage(err, "Delete failed"),
         key,
       });
     }
   };
 
-  if (error) {
-    return (
-      <Text type="danger">
-        {error}
-      </Text>
-    );
-  }
+  const handleToggleActive = async (id: number, value: boolean) => {
+    try {
+      await toggleActive(id, value);
+    } catch (err) {
+      message.error(getApiErrorMessage(err, "Failed to update slide"));
+    }
+  };
+
+  const handleMoveUp = async (id: number) => {
+    try {
+      await moveUp(id);
+    } catch (err) {
+      message.error(getApiErrorMessage(err, "Failed to move slide"));
+    }
+  };
+
+  const handleMoveDown = async (id: number) => {
+    try {
+      await moveDown(id);
+    } catch (err) {
+      message.error(getApiErrorMessage(err, "Failed to move slide"));
+    }
+  };
 
   return (
     <div style={{ padding: 20 }}>
@@ -148,7 +171,7 @@ const CarouselPage = () => {
                   <Switch
                     checked={slide.isActive}
                     onChange={(value) =>
-                      toggleActive(
+                      handleToggleActive(
                         slide.id,
                         value
                       )
@@ -160,7 +183,7 @@ const CarouselPage = () => {
                   <Button
                     icon={<ArrowUpOutlined />}
                     onClick={() =>
-                      moveUp(slide.id)
+                      handleMoveUp(slide.id)
                     }
                   >
                     Move Up
@@ -169,7 +192,7 @@ const CarouselPage = () => {
                   <Button
                     icon={<ArrowDownOutlined />}
                     onClick={() =>
-                      moveDown(slide.id)
+                      handleMoveDown(slide.id)
                     }
                   >
                     Move Down

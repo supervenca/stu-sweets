@@ -1,5 +1,6 @@
 import prisma from "../prisma/client.js";
 import { CreateCakeConfigDto, UpdateCakeConfigDto } from "../types/cakeConfig.types.js";
+import { HttpError } from "../utils/httpError.js";
 
 export async function getCakeConfig(
   productId: number
@@ -14,12 +15,28 @@ export async function getCakeConfig(
 export async function createCakeConfig(
   data: CreateCakeConfigDto
 ) {
+  const product = await prisma.product.findUnique({
+    where: { id: data.productId },
+    include: { category: true },
+  });
+
+  if (!product) {
+    throw new HttpError(404, "Product not found");
+  }
+
+  if (!product.category?.requiresCakeOptions) {
+    throw new HttpError(
+      400,
+      "This product's category does not support cake configuration"
+    );
+  }
+
   const existing = await prisma.cakeConfig.findUnique({
     where: { productId: data.productId },
   });
 
   if (existing) {
-    throw new Error("CakeConfig already exists for product");
+    throw new HttpError(409, "CakeConfig already exists for product");
   }
 
   return prisma.cakeConfig.create({
@@ -42,7 +59,19 @@ export async function updateCakeConfig(productId: number, data: UpdateCakeConfig
   });
 
   if (!config) {
-    throw new Error("CakeConfig not found");
+    throw new HttpError(404, "CakeConfig not found");
+  }
+
+  const product = await prisma.product.findUnique({
+    where: { id: productId },
+    include: { category: true },
+  });
+
+  if (!product?.category?.requiresCakeOptions) {
+    throw new HttpError(
+      400,
+      "This product's category does not support cake configuration"
+    );
   }
 
   await prisma.cakeConfig.update({
@@ -69,7 +98,7 @@ export async function deleteCakeConfig(productId: number) {
   });
 
   if (!config) {
-    throw new Error("CakeConfig not found");
+    throw new HttpError(404, "CakeConfig not found");
   }
 
   return prisma.cakeConfig.delete({

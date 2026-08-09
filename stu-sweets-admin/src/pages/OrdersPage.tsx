@@ -18,6 +18,7 @@ import type { Order } from "../stores/orders.store";
 import type { OrderItem } from "../stores/orders.store";
 
 import { useResponsive, TABLE_CONFIG} from "../shared/responsive";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 
 const { Title, Text } = Typography;
@@ -58,6 +59,35 @@ const OrdersPage = () => {
       disconnectOrdersSocket();
     };
   }, [fetchOrders, fetchProducts, connectOrdersSocket, disconnectOrdersSocket]);
+
+  useEffect(() => {
+    if (error) {
+      message.error(error);
+    }
+  }, [error]);
+
+  const handleSaveOrder = async (id: number) => {
+    setPendingId(id);
+
+    try {
+      await updateOrder(id, editingData);
+      message.success("Order updated");
+      setEditingId(null);
+    } catch (err) {
+      message.error(getApiErrorMessage(err, "Failed to update order"));
+    } finally {
+      setPendingId(null);
+    }
+  };
+
+  const handleDeleteOrder = async (id: number) => {
+    try {
+      await deleteOrder(id);
+      message.success("Order deleted");
+    } catch (err) {
+      message.error(getApiErrorMessage(err, "Failed to delete order"));
+    }
+  };
 
   // ITEMS TABLE
   const renderItemsTable = (order: Order) => {
@@ -270,16 +300,7 @@ const OrdersPage = () => {
             <Button
               type="primary"
               loading={pendingId === o.id}
-              onClick={async () => {
-                setPendingId(o.id);
-
-                await updateOrder(o.id, editingData);
-
-                message.success("Order updated");
-
-                setEditingId(null);
-                setPendingId(null);
-              }}
+              onClick={() => handleSaveOrder(o.id)}
             >
               Save
             </Button>
@@ -301,10 +322,7 @@ const OrdersPage = () => {
 
             <Popconfirm
               title="Delete order?"
-              onConfirm={() => {
-                deleteOrder(o.id);
-                message.success("Order deleted");
-              }}
+              onConfirm={() => handleDeleteOrder(o.id)}
             >
               <Button danger>Delete</Button>
             </Popconfirm>
@@ -312,8 +330,6 @@ const OrdersPage = () => {
         ),
     },
   ];
-
-  if (error) return <Text type="danger">{error}</Text>;
 
   return (
     <div style={{ padding: 20 }}>
