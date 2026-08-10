@@ -1,5 +1,10 @@
 import { Request, Response } from "express";
 import prisma from "../prisma/client.js";
+import { HttpError } from "../utils/httpError.js";
+import {
+  createSubCategorySchema,
+  updateSubCategorySchema,
+} from "../schemas/subCategory.schema.js";
 
 // GET ALL
 export const getSubCategories = async (req: Request, res: Response) => {
@@ -17,42 +22,52 @@ export const getSubCategories = async (req: Request, res: Response) => {
 
 // CREATE
 export const createSubCategory = async (req: Request, res: Response) => {
-  const { name, categoryId } = req.body;
+  const { name, categoryId } = createSubCategorySchema.parse(req.body);
 
-  if (!name || categoryId === undefined) {
-    return res.status(400).json({ message: "Name and categoryId are required" });
+  const category = await prisma.category.findUnique({
+    where: { id: categoryId },
+  });
+
+  if (!category) {
+    throw new HttpError(400, "Invalid category");
   }
 
   try {
     const subCategory = await prisma.subCategory.create({
-      data: {
-        name,
-        categoryId: Number(categoryId),
-      },
+      data: { name, categoryId },
       include: { category: true },
     });
 
     res.status(201).json(subCategory);
   } catch (err: any) {
     if (err.code === "P2002") {
-      return res.status(409).json({ message: "Sub-category already exists" });
+      throw new HttpError(409, "Sub-category already exists");
     }
 
-    res.status(500).json({ message: "Failed to create sub-category" });
+    throw err;
   }
 };
 
 // UPDATE (PATCH)
 export const updateSubCategory = async (req: Request, res: Response) => {
   const id = Number(req.params.id);
-  const { name, categoryId } = req.body;
+  const data = updateSubCategorySchema.parse(req.body);
+
+  if (Object.keys(data).length === 0) {
+    throw new HttpError(400, "Request body cannot be empty");
+  }
+
+  if (data.categoryId !== undefined) {
+    const category = await prisma.category.findUnique({
+      where: { id: data.categoryId },
+    });
+
+    if (!category) {
+      throw new HttpError(400, "Invalid category");
+    }
+  }
 
   try {
-    const data: any = {};
-
-    if (name !== undefined) data.name = name;
-    if (categoryId !== undefined) data.categoryId = Number(categoryId);
-
     const subCategory = await prisma.subCategory.update({
       where: { id },
       data,
@@ -60,8 +75,12 @@ export const updateSubCategory = async (req: Request, res: Response) => {
     });
 
     res.json(subCategory);
-  } catch {
-    res.status(404).json({ message: "Sub-category not found" });
+  } catch (err: any) {
+    if (err.code === "P2025") {
+      throw new HttpError(404, "Sub-category not found");
+    }
+
+    throw err;
   }
 };
 
