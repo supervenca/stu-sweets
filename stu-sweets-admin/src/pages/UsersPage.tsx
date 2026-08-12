@@ -23,11 +23,13 @@ const UsersPage = () => {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
   const [role, setRole] = useState<Role>("ADMIN");
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editEmail, setEditEmail] = useState("");
   const [editPassword, setEditPassword] = useState("");
+  const [editName, setEditName] = useState("");
   const [editRole, setEditRole] = useState<Role>("ADMIN");
 
   const [pendingId, setPendingId] = useState<number | null>(null);
@@ -46,7 +48,7 @@ const UsersPage = () => {
 
   // validation
   const isValidEmail = (email: string) =>
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
 
   const isValidPassword = (password: string) =>
     password.length >= 6;
@@ -64,12 +66,18 @@ const UsersPage = () => {
     }
 
     try {
-      await createUser({ email, password, role });
+      await createUser({
+        email,
+        password,
+        role,
+        ...(name.trim() ? { name: name.trim() } : {}),
+      });
 
       message.success("User created");
 
       setEmail("");
       setPassword("");
+      setName("");
       setRole("ADMIN");
     } catch (e) {
       const err = e as Error;
@@ -95,6 +103,7 @@ const UsersPage = () => {
       await updateUser(id, {
         email: editEmail,
         role: editRole,
+        ...(editName.trim() ? { name: editName.trim() } : {}),
         ...(editPassword ? { password: editPassword } : {}),
       });
 
@@ -125,6 +134,20 @@ const UsersPage = () => {
           />
         ) : (
           record.email
+        ),
+    },
+    {
+      title: "Name",
+      dataIndex: "name",
+      render: (_, record) =>
+        editingId === record.id ? (
+          <Input
+            placeholder="Name"
+            value={editName}
+            onChange={(e) => setEditName(e.target.value)}
+          />
+        ) : (
+          record.name || "-"
         ),
     },
     {
@@ -180,6 +203,7 @@ const UsersPage = () => {
               onClick={() => {
                 setEditingId(record.id);
                 setEditEmail(record.email);
+                setEditName(record.name || "");
                 setEditRole(record.role);
                 setEditPassword("");
               }}
@@ -224,6 +248,13 @@ const UsersPage = () => {
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+          />
+        </Col>
+        <Col xs={24} sm={24} md={12} lg={5}>
+          <Input
+            placeholder="Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
           />
         </Col>
         <Col xs={24} sm={24} md={12} lg={5}>

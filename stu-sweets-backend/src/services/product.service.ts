@@ -1,6 +1,5 @@
 import prisma from "../prisma/client.js";
 import { CreateProductDto, UpdateProductDto } from "../types/product.types.js";
-import { FileType } from "../types/file.types.js";
 import { HttpError } from "../utils/httpError.js";
 import { Decimal } from "@prisma/client/runtime/library.js";
 import { diskStorage } from "./file.storage.js";

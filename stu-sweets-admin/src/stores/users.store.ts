@@ -5,6 +5,7 @@ import { getApiErrorMessage } from "../shared/utils/apiError";
 export interface User {
   id: number;
   email: string;
+  name: string | null;
   role: "ADMIN" | "SUPER_ADMIN";
 }
 
@@ -16,6 +17,7 @@ interface UsersState {
   createUser: (data: {
     email: string;
     password: string;
+    name?: string;
     role: User["role"];
   }) => Promise<void>;
   updateUser: (
@@ -23,6 +25,7 @@ interface UsersState {
     data: Partial<{
       email: string;
       password: string;
+      name: string;
       role: User["role"];
     }>
   ) => Promise<void>;

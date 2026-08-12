@@ -80,9 +80,9 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
         orders: sorted,
         loading: false,
       });
-    } catch {
+    } catch (err) {
       set({
-        error: "Failed to load orders",
+        error: getApiErrorMessage(err, "Failed to load orders"),
         loading: false,
       });
     }

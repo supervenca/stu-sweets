@@ -1,8 +1,29 @@
 import axios from "axios";
 
+interface ApiErrorPayload {
+  error?: string;
+  details?: Record<string, string[] | undefined>;
+}
+
 export function getApiErrorMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {
-    const data = error.response?.data as { error?: string } | undefined;
+    const data = error.response?.data as ApiErrorPayload | undefined;
+
+    if (
+      error.response?.status === 401 &&
+      (data?.error === "Invalid or expired token" ||
+        data?.error === "Unauthorized")
+    ) {
+      return "Your session has expired, please re-login.";
+    }
+
+    if (data?.details) {
+      const fieldMessages = Object.values(data.details)
+        .flat()
+        .filter((m): m is string => Boolean(m));
+      if (fieldMessages.length) return fieldMessages.join(", ");
+    }
+
     if (data?.error) return data.error;
   }
 

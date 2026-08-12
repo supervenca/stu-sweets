@@ -239,6 +239,23 @@ const OrdersPage = () => {
       render: (_, o) => renderItemsTable(o),
     },
     {
+      title: "Comment",
+      render: (_, o) =>
+        editingId === o.id ? (
+          <Input
+            value={editingData.comment ?? o.comment ?? ""}
+            onChange={(e) =>
+              setEditingData((p) => ({
+                ...p,
+                comment: e.target.value,
+              }))
+            }
+          />
+        ) : (
+          o.comment ?? "—"
+        ),
+    },
+    {
       title: "Status",
       dataIndex: "status",
       filters: [
