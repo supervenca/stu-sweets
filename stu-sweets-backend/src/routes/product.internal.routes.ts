@@ -5,8 +5,10 @@ import {
   createProductController,
   updateProductController,
   deleteProductController,
-    setProductImageController,
-    deleteProductImageController
+  addProductImagesController,
+  deleteProductImageController,
+  moveProductImageUpController,
+  moveProductImageDownController,
 } from "../controllers/product.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 import { upload } from "../middlewares/file.middleware.js";
@@ -21,14 +23,24 @@ router.patch("/:id", updateProductController);
 router.delete("/:id", deleteProductController);
 
 router.post(
-  "/:id/image",
-  upload.single("file"),
-  setProductImageController
+  "/:id/images",
+  upload.array("files", 10),
+  addProductImagesController
 );
 
 router.delete(
-  "/:id/image",
+  "/:id/images/:imageId",
   deleteProductImageController
+);
+
+router.post(
+  "/:id/images/:imageId/move-up",
+  moveProductImageUpController
+);
+
+router.post(
+  "/:id/images/:imageId/move-down",
+  moveProductImageDownController
 );
 
 export default router;

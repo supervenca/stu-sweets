@@ -2,12 +2,18 @@ import { create } from "zustand";
 import api from "../api/httpClient";
 import { getApiErrorMessage } from "../shared/utils/apiError";
 
+export type ProductImage = {
+  id: number;
+  imageUrl: string;
+  sortOrder: number;
+};
+
 export type Product = {
   id: number;
   name: string;
   price: number;
   description: string;
-  imageUrl?: string | null;
+  images: ProductImage[];
   categoryId: number | null;
   category?: {
     id: number;
@@ -27,7 +33,6 @@ type CreateProductDto = {
   name: string;
   price: number;
   description: string;
-  imageUrl?: string | null;
   categoryId: number | null;
   subCategoryId?: number | null;
   isBestseller?: boolean;

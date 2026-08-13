@@ -1,18 +1,26 @@
 import api from "./httpClient";
 
 export const productsApi = {
-  uploadImage: (id: number, file: File) => {
+  uploadImages: (id: number, files: File[]) => {
     const formData = new FormData();
-    formData.append("file", file);
+    files.forEach((file) => formData.append("files", file));
 
-    return api.post(`/internal/products/${id}/image`, formData, {
+    return api.post(`/internal/products/${id}/images`, formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
     });
   },
 
-  deleteImage: (id: number) => {
-    return api.delete(`/internal/products/${id}/image`);
+  deleteImage: (id: number, imageId: number) => {
+    return api.delete(`/internal/products/${id}/images/${imageId}`);
+  },
+
+  moveImageUp: (id: number, imageId: number) => {
+    return api.post(`/internal/products/${id}/images/${imageId}/move-up`);
+  },
+
+  moveImageDown: (id: number, imageId: number) => {
+    return api.post(`/internal/products/${id}/images/${imageId}/move-down`);
   },
 };

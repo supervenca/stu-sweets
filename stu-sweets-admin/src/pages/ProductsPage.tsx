@@ -170,32 +170,57 @@ const ProductsPage = () => {
   };
 
   // IMAGES
-  const handleUploadImage = async (
+  const handleUploadImages = async (
   productId: number,
-  file: File
+  files: File[]
 ) => {
   try {
-    await productsApi.uploadImage(productId, file);
+    await productsApi.uploadImages(productId, files);
 
-    message.success("Image uploaded");
+    message.success("Images uploaded");
 
     await fetchProducts();
   } catch (err) {
-    message.error(getApiErrorMessage(err, "Failed to upload image"));
+    message.error(getApiErrorMessage(err, "Failed to upload images"));
   }
 };
 
 const handleDeleteImage = async (
-  productId: number
+  productId: number,
+  imageId: number
 ) => {
   try {
-    await productsApi.deleteImage(productId);
+    await productsApi.deleteImage(productId, imageId);
 
     message.success("Image deleted");
 
     await fetchProducts();
   } catch (err) {
     message.error(getApiErrorMessage(err, "Failed to delete image"));
+  }
+};
+
+const handleMoveImageUp = async (
+  productId: number,
+  imageId: number
+) => {
+  try {
+    await productsApi.moveImageUp(productId, imageId);
+    await fetchProducts();
+  } catch (err) {
+    message.error(getApiErrorMessage(err, "Failed to move image"));
+  }
+};
+
+const handleMoveImageDown = async (
+  productId: number,
+  imageId: number
+) => {
+  try {
+    await productsApi.moveImageDown(productId, imageId);
+    await fetchProducts();
+  } catch (err) {
+    message.error(getApiErrorMessage(err, "Failed to move image"));
   }
 };
 
@@ -361,45 +386,75 @@ const handleSaveCakeConfig = async () => {
         ),
     },
     {
-      title: "Image",
+      title: "Images",
         render: (_, record) => (
           <Space direction="vertical">
 
-            {record.imageUrl ? (
-              <>
-                <img
-                  src={getImageUrl(record.imageUrl)}
-                  alt={record.name}
-                  style={{
-                    width: 80,
-                    height: 80,
-                    objectFit: "cover",
-                    borderRadius: 8,
-                  }}
-                />
+            {record.images.length > 0 ? (
+              <Space wrap>
+                {record.images.map((image, index) => (
+                  <Space
+                    key={image.id}
+                    direction="vertical"
+                    align="center"
+                    size={2}
+                  >
+                    <img
+                      src={getImageUrl(image.imageUrl)}
+                      alt={record.name}
+                      style={{
+                        width: 80,
+                        height: 80,
+                        objectFit: "cover",
+                        borderRadius: 8,
+                      }}
+                    />
 
-                <Button
-                  danger
-                  size="small"
-                  onClick={() =>
-                    handleDeleteImage(record.id)
-                  }
-                >
-                  Delete image
-                </Button>
-              </>
+                    <Space size={2}>
+                      <Button
+                        size="small"
+                        disabled={index === 0}
+                        onClick={() =>
+                          handleMoveImageUp(record.id, image.id)
+                        }
+                      >
+                        ↑
+                      </Button>
+                      <Button
+                        size="small"
+                        disabled={index === record.images.length - 1}
+                        onClick={() =>
+                          handleMoveImageDown(record.id, image.id)
+                        }
+                      >
+                        ↓
+                      </Button>
+                      <Button
+                        danger
+                        size="small"
+                        onClick={() =>
+                          handleDeleteImage(record.id, image.id)
+                        }
+                      >
+                        ✕
+                      </Button>
+                    </Space>
+                  </Space>
+                ))}
+              </Space>
             ) : (
               <Text type="secondary">
-                No image
+                No images
               </Text>
             )}
 
             <Upload
+              multiple
               showUploadList={false}
-              beforeUpload={(file) => {
-                handleUploadImage(
+              beforeUpload={(_file, fileList) => {
+                handleUploadImages(
                   record.id,
-                  file
+                  fileList
                 );
 
                 return false;

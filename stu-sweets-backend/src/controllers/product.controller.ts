@@ -5,8 +5,10 @@ import {
   createProduct,
   updateProduct,
   deleteProduct,
-  setProductImage,
-  removeProductImageURL,
+  addProductImages,
+  deleteProductImage,
+  moveProductImageUp,
+  moveProductImageDown,
 } from "../services/product.service.js";
 
 import {
@@ -16,7 +18,6 @@ import {
 
 import { HttpError } from "../utils/httpError.js";
 import { parseId } from "../utils/parseId.js";
-import { uploadFile } from "../services/file.service.js";
 
 
 // PUBLIC
@@ -86,22 +87,19 @@ export async function deleteProductController(
 
 // IMAGE HANDLING
 
-export async function setProductImageController(
+export async function addProductImagesController(
   req: Request,
   res: Response
 ) {
   const productId = parseId(req.params.id, "product id");
 
-  if (!req.file) {
-    throw new HttpError(400, "Image file is required");
+  const files = req.files as Express.Multer.File[] | undefined;
+
+  if (!files || files.length === 0) {
+    throw new HttpError(400, "At least one image file is required");
   }
 
-  const uploaded = await uploadFile(req.file, "product");
-
-  const product = await setProductImage(
-    productId,
-    uploaded.url
-  );
+  const product = await addProductImages(productId, files);
 
   return res.json(product);
 }
@@ -111,8 +109,33 @@ export async function deleteProductImageController(
   res: Response
 ) {
   const productId = parseId(req.params.id, "product id");
+  const imageId = parseId(req.params.imageId, "image id");
 
-  await removeProductImageURL(productId);
+  const product = await deleteProductImage(productId, imageId);
 
-  return res.json({ success: true });
+  return res.json(product);
+}
+
+export async function moveProductImageUpController(
+  req: Request,
+  res: Response
+) {
+  const productId = parseId(req.params.id, "product id");
+  const imageId = parseId(req.params.imageId, "image id");
+
+  const product = await moveProductImageUp(productId, imageId);
+
+  return res.json(product);
+}
+
+export async function moveProductImageDownController(
+  req: Request,
+  res: Response
+) {
+  const productId = parseId(req.params.id, "product id");
+  const imageId = parseId(req.params.imageId, "image id");
+
+  const product = await moveProductImageDown(productId, imageId);
+
+  return res.json(product);
 }

@@ -9,17 +9,19 @@ export async function getAllProducts() {
   return prisma.product.findMany({
   include: {
     category: true,
-    subCategory: true
+    subCategory: true,
+    images: { orderBy: { sortOrder: "asc" } }
   }
   });
 }
 
 export async function getProductById(id: number) {
-  return prisma.product.findUnique({ 
+  return prisma.product.findUnique({
     where: { id },
     include: {
-      category: true, 
-      subCategory: true
+      category: true,
+      subCategory: true,
+      images: { orderBy: { sortOrder: "asc" } }
     }
    });
 }
@@ -171,57 +173,129 @@ export async function deleteProduct(id: number) {
 
 //product images
 
-export async function setProductImage(productId: number, url: string) {
-  return prisma.product.update({
-    where: { id: productId },
-    data: { imageUrl: url },
-  });
-}
-
-export async function replaceProductImage(
+export async function addProductImages(
   productId: number,
-  newFile: Express.Multer.File
+  files: Express.Multer.File[]
 ) {
   const product = await prisma.product.findUnique({
     where: { id: productId },
   });
 
-  const uploaded = await uploadFile(
-    newFile,
-    "product"
-  );
-
-  const updated = await setProductImage(
-    productId,
-    uploaded.url
-  );
-
-  if (product?.imageUrl) {
-    await diskStorage.delete(product.imageUrl);
+  if (!product) {
+    throw new HttpError(404, "Product not found");
   }
 
-  return updated;
+  const lastImage = await prisma.productImage.findFirst({
+    where: { productId },
+    orderBy: { sortOrder: "desc" },
+  });
+
+  let nextSortOrder = (lastImage?.sortOrder ?? 0) + 1;
+
+  for (const file of files) {
+    const uploaded = await uploadFile(file, "product");
+
+    await prisma.productImage.create({
+      data: {
+        productId,
+        imageUrl: uploaded.url,
+        sortOrder: nextSortOrder++,
+      },
+    });
+  }
+
+  return getProductById(productId);
 }
 
-export async function deleteProductImage(url: string) {
-  await diskStorage.delete(url);
-}
-
-export async function removeProductImageURL(
-  productId: number
+export async function deleteProductImage(
+  productId: number,
+  imageId: number
 ) {
-  const product = await prisma.product.findUnique({
-    where: { id: productId },
+  const image = await prisma.productImage.findFirst({
+    where: { id: imageId, productId },
   });
 
-  if (!product?.imageUrl) return;
+  if (!image) {
+    throw new HttpError(404, "Image not found");
+  }
 
-  await deleteProductImage(product.imageUrl);
+  await diskStorage.delete(image.imageUrl);
+  await prisma.productImage.delete({ where: { id: imageId } });
 
-  return prisma.product.update({
-    where: { id: productId },
-    data: {
-      imageUrl: null,
-    },
+  // пересобираем порядок
+  const images = await prisma.productImage.findMany({
+    where: { productId },
+    orderBy: { sortOrder: "asc" },
   });
+
+  await Promise.all(
+    images.map((img, index) =>
+      prisma.productImage.update({
+        where: { id: img.id },
+        data: { sortOrder: index + 1 },
+      })
+    )
+  );
+
+  return getProductById(productId);
+}
+
+export async function moveProductImageUp(
+  productId: number,
+  imageId: number
+) {
+  const image = await prisma.productImage.findFirst({
+    where: { id: imageId, productId },
+  });
+  if (!image) throw new HttpError(404, "Image not found");
+
+  const prev = await prisma.productImage.findFirst({
+    where: { productId, sortOrder: { lt: image.sortOrder } },
+    orderBy: { sortOrder: "desc" },
+  });
+
+  if (prev) {
+    await prisma.$transaction([
+      prisma.productImage.update({
+        where: { id: image.id },
+        data: { sortOrder: prev.sortOrder },
+      }),
+      prisma.productImage.update({
+        where: { id: prev.id },
+        data: { sortOrder: image.sortOrder },
+      }),
+    ]);
+  }
+
+  return getProductById(productId);
+}
+
+export async function moveProductImageDown(
+  productId: number,
+  imageId: number
+) {
+  const image = await prisma.productImage.findFirst({
+    where: { id: imageId, productId },
+  });
+  if (!image) throw new HttpError(404, "Image not found");
+
+  const next = await prisma.productImage.findFirst({
+    where: { productId, sortOrder: { gt: image.sortOrder } },
+    orderBy: { sortOrder: "asc" },
+  });
+
+  if (next) {
+    await prisma.$transaction([
+      prisma.productImage.update({
+        where: { id: image.id },
+        data: { sortOrder: next.sortOrder },
+      }),
+      prisma.productImage.update({
+        where: { id: next.id },
+        data: { sortOrder: image.sortOrder },
+      }),
+    ]);
+  }
+
+  return getProductById(productId);
 }
