@@ -32,7 +32,7 @@ export async function getUserById(id: number) {
 
 export async function createUser(data: CreateUserDto) {
   // Хешируем пароль
-  const hashedPassword = await bcrypt.hash(data.password, 10);
+  const hashedPassword = await bcrypt.hash(data.password, 12);
   return prisma.user.create({
     data: {
       ...data,
@@ -46,7 +46,7 @@ export async function updateUser(id: number, data: UpdateUserDto) {
     const updateData: any = { ...data };
 
     if (data.password) {
-      updateData.password = await bcrypt.hash(data.password, 10);
+      updateData.password = await bcrypt.hash(data.password, 12);
     }
 
     return await prisma.user.update({

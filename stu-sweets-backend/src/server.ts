@@ -32,6 +32,10 @@ import { initWebSocket } from "./ws/wsServer.js";
 
 const app = express();
 
+// Render проксирует запросы через один хоп — доверяем X-Forwarded-For,
+// чтобы req.ip отражал реальный IP клиента (нужно для rate limiter'а логина)
+app.set("trust proxy", 1);
+
 app.use(express.json());
 app.use(cookieParser());
 app.use(cors({

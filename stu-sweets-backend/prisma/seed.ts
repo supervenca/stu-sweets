@@ -8,8 +8,8 @@ async function main() {
     const adminPassword = process.env.ADMIN_PASSWORD!;
     const superAdminEmail = process.env.SUPER_ADMIN_EMAIL!;
     const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD!;
-    const password = await bcrypt.hash(adminPassword, 10);
-    const superAdminHashedPassword = await bcrypt.hash(superAdminPassword, 10);
+    const password = await bcrypt.hash(adminPassword, 12);
+    const superAdminHashedPassword = await bcrypt.hash(superAdminPassword, 12);
 
   await prisma.user.upsert({
     where: { email: adminEmail },

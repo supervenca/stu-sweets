@@ -1,7 +1,7 @@
 # Node.js dependencies
 stu-sweets-backend/node_modules/
-# Frontend node_modules (если будет)
 stu-sweets-frontend/node_modules/
+stu-sweets-admin/node_modules/
 
 # Environment variables
 stu-sweets-backend/.env
@@ -16,3 +16,8 @@ stu-sweets-backend/prisma/migrations/
 
 # Test/debug files
 comment.txt
+
+# Markdown docs (personal/local notes, not shared via git)
+*.md
+!README.md
+!**/README.md
