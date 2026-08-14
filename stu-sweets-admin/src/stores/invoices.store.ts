@@ -1,6 +1,9 @@
 // NOT IN USE FOR NOW (COULD BE ADDED BACK LATER)
 // if it's added back, replace react-hot-toast with antd's message component
+// Commented out because it depends on the "react-hot-toast" package, which isn't installed
+// and was breaking the build (tsc couldn't resolve the module).
 
+/*
 import api from "../api/httpClient";
 import toast from "react-hot-toast";
 import { useOrdersStore } from "./orders.store";
@@ -64,3 +67,4 @@ export async function downloadInvoice(orderId: number) {
     toast.error("Failed to download invoice");
   }
 }
+*/
