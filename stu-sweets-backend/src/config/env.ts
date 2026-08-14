@@ -14,8 +14,7 @@ export const ENV = {
   JWT_SECRET: jwtSecret,
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "1h",
 
-  CLIENT_URLS: [
-    "http://localhost:3000",
-    "http://localhost:5173",
-  ],
+  CLIENT_URLS: process.env.CLIENT_URLS
+    ? process.env.CLIENT_URLS.split(",").map((url) => url.trim())
+    : ["http://localhost:3000", "http://localhost:5173"],
 };

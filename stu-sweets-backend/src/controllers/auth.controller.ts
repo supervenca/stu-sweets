@@ -9,7 +9,7 @@ const isProd = process.env.NODE_ENV === "production";
 const authCookieOptions = {
   httpOnly: true,
   secure: isProd,
-  sameSite: "lax" as const,
+  sameSite: (isProd ? "none" : "lax") as "none" | "lax",
   path: "/",
   maxAge: 1000 * 60 * 60, // 1h
 };
@@ -32,7 +32,7 @@ export async function logoutController(_req: Request, res: Response) {
   res.clearCookie("token", {
     httpOnly: true,
     secure: isProd,
-    sameSite: "lax",
+    sameSite: isProd ? "none" : "lax",
     path: "/",
   });
 
