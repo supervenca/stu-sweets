@@ -16,6 +16,7 @@ import {
 
 import { usePickupStore, type PickupDay } from "../stores/pickup.store";
 import { getApiErrorMessage } from "../shared/utils/apiError";
+import { useResponsive } from "../shared/responsive";
 
 const { Title } = Typography;
 
@@ -29,6 +30,8 @@ type SelectedSlot = {
 const PickupCalendarPage = () => {
   const { calendar, settings, initialLoading, error, fetchCalendar, updateSlot, fetchSettings, updateSettings } =
     usePickupStore();
+
+  const { isMobile } = useResponsive();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [selected, setSelected] = useState<SelectedSlot | null>(null);
@@ -153,7 +156,7 @@ const PickupCalendarPage = () => {
   };
 
   return (
-    <div style={{ padding: 20 }}>
+    <div style={{ padding: isMobile ? 8 : 20 }}>
       <Title level={3}>Pick up Calendar</Title>
 
       <div
@@ -282,9 +285,9 @@ const PickupCalendarPage = () => {
                   openDay(date);
                 }}
                 style={{
-                  fontSize: 12,
+                  fontSize: isMobile ? 10 : 12,
                   cursor: "pointer",
-                  padding: 4,
+                  padding: isMobile ? 2 : 4,
                   borderRadius: 4,
                   background: isSelected ? "#e6f7ff" : undefined,
                 }}
@@ -294,11 +297,13 @@ const PickupCalendarPage = () => {
                   text={`${slot.booked}/${slot.capacity}`}
                 />
 
-                <div style={{ fontSize: 11, opacity: 0.7 }}>
-                  {slot.status === "AVAILABLE" && "Slots are available"}
-                  {slot.status === "FULL" && "Booking is full"}
-                  {slot.status === "UNAVAILABLE" && "Date is unavailable"}
-                </div>
+                {!isMobile && (
+                  <div style={{ fontSize: 11, opacity: 0.7 }}>
+                    {slot.status === "AVAILABLE" && "Slots are available"}
+                    {slot.status === "FULL" && "Booking is full"}
+                    {slot.status === "UNAVAILABLE" && "Date is unavailable"}
+                  </div>
+                )}
               </div>
             );
           }}

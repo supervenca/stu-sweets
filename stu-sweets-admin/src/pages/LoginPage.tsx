@@ -54,9 +54,10 @@ const LoginPage = () => {
         alignItems: "center",
         justifyContent: "center",
         background: "#f5f5f5",
+        padding: 16,
       }}
     >
-      <Card style={{ width: 360 }}>
+      <Card style={{ width: "100%", maxWidth: 360 }}>
         <Title level={3} style={{ textAlign: "center" }}>
           Admin Login
         </Title>

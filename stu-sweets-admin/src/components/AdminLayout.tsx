@@ -1,4 +1,5 @@
-import { Layout, Menu, Typography, Button, Space } from "antd";
+import { useState } from "react";
+import { Layout, Menu, Typography, Button, Space, Drawer } from "antd";
 import {
   DashboardOutlined,
   ShoppingOutlined,
@@ -12,9 +13,11 @@ import {
   ClusterOutlined,
   CalendarOutlined,
   UploadOutlined,
+  MenuOutlined,
 } from "@ant-design/icons";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "../auth/auth.store";
+import { useResponsive } from "../shared/responsive";
 
 const { Sider, Header, Content } = Layout;
 const { Title, Text } = Typography;
@@ -22,6 +25,9 @@ const { Title, Text } = Typography;
 const AdminLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
+
+  const { isMobile } = useResponsive();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const { user, logout } = useAuthStore();
 
@@ -90,29 +96,58 @@ const AdminLayout = () => {
     navigate("/login");
   };
 
+  const brand = (
+    <div
+      style={{
+        color: "#fff",
+        padding: 16,
+        fontWeight: 600,
+        fontSize: 18,
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+      }}
+    >
+      🍰 STU Sweets
+    </div>
+  );
+
+  const nav = (
+    <Menu
+      theme="dark"
+      mode="inline"
+      selectedKeys={[location.pathname]}
+      items={menuItems}
+      onClick={({ key }) => {
+        navigate(key);
+        setMobileNavOpen(false);
+      }}
+    />
+  );
+
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      {/* Sidebar */}
-      <Sider breakpoint="lg" collapsedWidth="80">
-        <div
-          style={{
-            color: "#fff",
-            padding: 16,
-            fontWeight: 600,
-            fontSize: 18,
-          }}
-        >
-          🍰 STU Sweets
-        </div>
+      {/* Sidebar (desktop/tablet) */}
+      {!isMobile && (
+        <Sider breakpoint="lg" collapsedWidth="80">
+          {brand}
+          {nav}
+        </Sider>
+      )}
 
-        <Menu
-          theme="dark"
-          mode="inline"
-          selectedKeys={[location.pathname]}
-          items={menuItems}
-          onClick={({ key }) => navigate(key)}
-        />
-      </Sider>
+      {/* Sidebar (mobile, as a slide-in drawer) */}
+      {isMobile && (
+        <Drawer
+          placement="left"
+          closable={false}
+          onClose={() => setMobileNavOpen(false)}
+          open={mobileNavOpen}
+          width={240}
+          styles={{ body: { padding: 0, background: "#001529" } }}
+        >
+          {brand}
+          {nav}
+        </Drawer>
+      )}
 
       {/* Main */}
       <Layout>
@@ -120,37 +155,56 @@ const AdminLayout = () => {
         <Header
           style={{
             background: "#fff",
-            padding: "0 24px",
+            padding: isMobile ? "0 16px" : "0 24px",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
+            gap: 8,
             borderBottom: "1px solid #f0f0f0",
           }}
         >
-          <Title level={4} style={{ margin: 0 }}>
-            Admin Panel
-          </Title>
+          <Space size="small" style={{ minWidth: 0 }}>
+            {isMobile && (
+              <Button
+                icon={<MenuOutlined />}
+                onClick={() => setMobileNavOpen(true)}
+              />
+            )}
 
-          <Space>
-            <Text>{user?.email}</Text>
+            <Title
+              level={4}
+              style={{
+                margin: 0,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Admin Panel
+            </Title>
+          </Space>
+
+          <Space size={isMobile ? 4 : "small"}>
+            {!isMobile && <Text>{user?.email}</Text>}
 
             <Button
               icon={<LogoutOutlined />}
               onClick={handleLogout}
             >
-              Logout
+              {!isMobile && "Logout"}
             </Button>
           </Space>
         </Header>
 
         {/* Content */}
-        <Content style={{ margin: 24 }}>
+        <Content style={{ margin: isMobile ? 12 : 24 }}>
           <div
             style={{
-              padding: 24,
+              padding: isMobile ? 12 : 24,
               background: "#fff",
               borderRadius: 12,
               minHeight: 360,
+              overflowX: "auto",
             }}
           >
             <Outlet />
