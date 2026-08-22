@@ -4,6 +4,7 @@ import { Card, Form, Input, Button, Typography, message } from "antd";
 import api from "../api/httpClient";
 import axios from "axios";
 import { useAuthStore } from "../auth/auth.store";
+import { setAuthToken } from "../shared/utils/authToken";
 
 const { Title } = Typography;
 
@@ -22,7 +23,9 @@ const LoginPage = () => {
     setLoading(true);
 
     try {
-      await api.post("/auth/login", values);
+      const res = await api.post("/auth/login", values);
+
+      setAuthToken(res.data.token);
 
       await checkAuth();
 

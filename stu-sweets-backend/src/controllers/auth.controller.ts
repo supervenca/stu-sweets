@@ -25,7 +25,10 @@ export async function loginController(req: Request, res: Response) {
 
   res.cookie("token", result.token, authCookieOptions);
 
-  return res.json({ user: result.user });
+  // Also returned in the body as a fallback for browsers (Safari/iOS) that block
+  // this cross-site cookie under ITP — the admin panel stores it and sends it as
+  // an Authorization: Bearer header, which authMiddleware already accepts.
+  return res.json({ user: result.user, token: result.token });
 }
 
 export async function logoutController(_req: Request, res: Response) {

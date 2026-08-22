@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import api from "../api/httpClient";
+import { clearAuthToken } from "../shared/utils/authToken";
 
 type User = {
   id: number;
@@ -31,6 +32,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       await api.post("/auth/logout");
     } finally {
+      clearAuthToken();
       set({ user: null });
     }
   },

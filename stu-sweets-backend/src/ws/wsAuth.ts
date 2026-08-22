@@ -12,9 +12,18 @@ function getTokenFromCookies(req: IncomingMessage): string | null {
   return cookies.token || null;
 }
 
+// Browsers that block the cross-site auth cookie (Safari/iOS ITP) can't rely on
+// req.headers.cookie during the WS handshake either, and the WebSocket API doesn't
+// allow custom headers — so the admin panel passes the token as a query param instead.
+function getTokenFromQuery(req: IncomingMessage): string | null {
+  if (!req.url) return null;
+  const url = new URL(req.url, "http://localhost");
+  return url.searchParams.get("token") || null;
+}
+
 export function verifyAdminToken(req: IncomingMessage): JwtPayload | null {
   try {
-    const token = getTokenFromCookies(req);
+    const token = getTokenFromCookies(req) || getTokenFromQuery(req);
     if (!token) return null;
 
     const payload = jwt.verify(

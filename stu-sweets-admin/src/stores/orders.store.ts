@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import api from "../api/httpClient";
 import { getApiErrorMessage } from "../shared/utils/apiError";
+import { getAuthToken } from "../shared/utils/authToken";
 
 export interface OrderItem {
   id: number;
@@ -117,7 +118,14 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
     manualClose = false;
 
     const wsBaseUrl = import.meta.env.VITE_WS_URL;
-    socket = new WebSocket(`${wsBaseUrl}/ws/admin`);
+    const token = getAuthToken();
+    // Browsers that block the cross-site auth cookie (Safari/iOS ITP) never send it
+    // during the WS handshake either, and the WebSocket API can't set custom headers,
+    // so the token is passed as a query param instead — wsAuth.ts accepts either.
+    const wsUrl = token
+      ? `${wsBaseUrl}/ws/admin?token=${encodeURIComponent(token)}`
+      : `${wsBaseUrl}/ws/admin`;
+    socket = new WebSocket(wsUrl);
 
     socket.onmessage = async (event) => {
       try {
