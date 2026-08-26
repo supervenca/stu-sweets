@@ -49,6 +49,15 @@ const OrdersPage = () => {
   const isCake = (item: OrderItem) =>
   item.product?.category?.requiresCakeOptions;
 
+  const isValidEmail = (value: string) =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+  const isValidPhone = (value: string) => {
+    if (value.trim() === "") return false;
+    if (!/^\+?\d+$/.test(value)) return false;
+    return value.replace(/\D/g, "").length >= 10;
+  };
+
   useEffect(() => {
     fetchOrders();
     fetchProducts();
@@ -67,6 +76,22 @@ const OrdersPage = () => {
   }, [error]);
 
   const handleSaveOrder = async (id: number) => {
+    if (
+      editingData.customerEmail !== undefined &&
+      !isValidEmail(editingData.customerEmail)
+    ) {
+      message.error("Invalid email");
+      return;
+    }
+
+    if (
+      editingData.customerPhone !== undefined &&
+      !isValidPhone(editingData.customerPhone)
+    ) {
+      message.error("Phone must have at least 10 digits");
+      return;
+    }
+
     setPendingId(id);
 
     try {

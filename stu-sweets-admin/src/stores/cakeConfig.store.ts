@@ -6,6 +6,7 @@ import {
   updateCakeConfig,
   deleteCakeConfig,
 } from "../api/cakeConfig.api";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 import type {
   CakeConfig,
@@ -63,39 +64,47 @@ export const useCakeConfigStore = create<CakeConfigState>(
 
     saveCakeConfig: async (productId, data) => {
 
-      const existing = await getCakeConfig(productId);
+      try {
+        const existing = await getCakeConfig(productId);
 
-      let result: CakeConfig;
+        let result: CakeConfig;
 
-      if (existing) {
+        if (existing) {
 
-        result = await updateCakeConfig(
-          productId,
-          data
-        );
+          result = await updateCakeConfig(
+            productId,
+            data
+          );
 
-      } else {
+        } else {
 
-        result = await createCakeConfig(
-          productId,
-          data as CakeConfigPayload
-        );
+          result = await createCakeConfig(
+            productId,
+            data as CakeConfigPayload
+          );
 
+        }
+
+        set({
+          cakeConfig: result,
+        });
+      } catch (err) {
+        throw new Error(getApiErrorMessage(err, "Failed to save cake config"));
       }
-
-      set({
-        cakeConfig: result,
-      });
     },
 
 
     removeCakeConfig: async (productId) => {
 
-      await deleteCakeConfig(productId);
+      try {
+        await deleteCakeConfig(productId);
 
-      set({
-        cakeConfig: null,
-      });
+        set({
+          cakeConfig: null,
+        });
+      } catch (err) {
+        throw new Error(getApiErrorMessage(err, "Failed to remove cake config"));
+      }
     },
 
   })

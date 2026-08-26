@@ -6,6 +6,7 @@ import { useUsersStore } from "../stores/users.store";
 import type { User } from "../stores/users.store";
 
 import { TABLE_CONFIG, useResponsive } from "../shared/responsive";
+import { getApiErrorMessage } from "../shared/utils/apiError";
 
 const { Title, Text } = Typography;
 
@@ -35,7 +36,9 @@ const UsersPage = () => {
   const [pendingId, setPendingId] = useState<number | null>(null);
 
   useEffect(() => {
-    fetchUsers().catch((e) => message.error(e.message));
+    fetchUsers().catch((e) =>
+      message.error(getApiErrorMessage(e, "Failed to load users"))
+    );
   }, [fetchUsers]);
   
   const { isMobile, isTablet } = useResponsive();
@@ -80,8 +83,7 @@ const UsersPage = () => {
       setName("");
       setRole("ADMIN");
     } catch (e) {
-      const err = e as Error;
-      message.error(err.message);
+      message.error(getApiErrorMessage(e, "Failed to create user"));
     }
   };
 
@@ -110,8 +112,7 @@ const UsersPage = () => {
       message.success("User updated");
       setEditingId(null);
     } catch (e) {
-      const err = e as Error;
-      message.error(err.message);
+      message.error(getApiErrorMessage(e, "Failed to update user"));
     }
 
     setPendingId(null);
@@ -218,8 +219,7 @@ const UsersPage = () => {
                   await deleteUser(record.id);
                   message.success("User deleted");
                 } catch (e) {
-                  const err = e as Error;
-                  message.error(err.message);
+                  message.error(getApiErrorMessage(e, "Failed to delete user"));
                 }
               }}
             >

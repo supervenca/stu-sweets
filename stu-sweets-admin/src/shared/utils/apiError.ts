@@ -18,10 +18,11 @@ export function getApiErrorMessage(error: unknown, fallback: string): string {
     }
 
     if (data?.details) {
-      const fieldMessages = Object.values(data.details)
-        .flat()
-        .filter((m): m is string => Boolean(m));
-      if (fieldMessages.length) return fieldMessages.join(", ");
+      const fieldMessages = Object.entries(data.details).flatMap(
+        ([field, messages]) =>
+          (messages ?? []).filter((m): m is string => Boolean(m)).map((m) => `${field}: ${m}`)
+      );
+      if (fieldMessages.length) return fieldMessages.join("; ");
     }
 
     if (data?.error) return data.error;

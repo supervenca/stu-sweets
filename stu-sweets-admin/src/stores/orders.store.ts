@@ -127,6 +127,10 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
       : `${wsBaseUrl}/ws/admin`;
     socket = new WebSocket(wsUrl);
 
+    socket.onopen = () => {
+      get().fetchOrders();
+    };
+
     socket.onmessage = async (event) => {
       try {
         const message = JSON.parse(event.data);

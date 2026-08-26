@@ -83,7 +83,7 @@ export const useProductsStore = create<ProductsState>((set) => ({
       const res = await api.patch(`/internal/products/${id}`, data);
       set((state) => ({
         products: state.products.map((p) =>
-          p.id === id ? res.data : p
+          p.id === id ? { ...p, ...res.data } : p
         ),
       }));
     } catch (err) {
@@ -102,7 +102,7 @@ export const useProductsStore = create<ProductsState>((set) => ({
 
     set((state) => ({
       products: state.products.map((p) =>
-        p.id === id ? res.data : p
+        p.id === id ? { ...p, ...res.data } : p
       ),
     }));
   } catch (err) {
@@ -121,7 +121,7 @@ export const useProductsStore = create<ProductsState>((set) => ({
 
       set((state) => ({
         products: state.products.map((p) =>
-          p.id === id ? res.data : p
+          p.id === id ? { ...p, ...res.data } : p
         ),
       }));
     } catch (err) {

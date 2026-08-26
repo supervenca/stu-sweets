@@ -129,7 +129,11 @@ export async function updateProduct(id: number, data: UpdateProductDto) {
     isCartRecommendation: data.isCartRecommendation,
   }),
 },
-      include: { category: true, subCategory: true },
+      include: {
+        category: true,
+        subCategory: true,
+        images: { orderBy: { sortOrder: "asc" } },
+      },
     });
 
     // категория сменилась на не поддерживающую cake-опции (или снята) — конфиг больше не актуален

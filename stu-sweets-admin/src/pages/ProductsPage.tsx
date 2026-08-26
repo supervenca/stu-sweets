@@ -22,6 +22,14 @@ import { getCakeConfig } from "../api/cakeConfig.api";
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
+const parseNumericInput = (value: string | undefined): number => {
+  if (!value || !/^-?\d*\.?\d*$/.test(value)) {
+    message.error({ content: "Please enter a valid number", key: "invalid-number-input" });
+    return NaN;
+  }
+  return Number(value);
+};
+
 const ProductsPage = () => {
   const { isMobile, isTablet } = useResponsive();
 
@@ -93,7 +101,15 @@ const ProductsPage = () => {
 
   // CREATE
   const handleCreate = async () => {
-    if (!name.trim() || !price || price <= 0) return;
+    if (!name.trim()) {
+      message.error("Product name is required");
+      return;
+    }
+
+    if (!price || price <= 0) {
+      message.error("Price must be greater than 0");
+      return;
+    }
 
     const key = "create-product";
 
@@ -125,6 +141,11 @@ const ProductsPage = () => {
 
   // SAVE
   const handleSave = async (id: number) => {
+    if (!editingData.price || editingData.price <= 0) {
+      message.error("Price must be greater than 0");
+      return;
+    }
+
     setPendingId(id);
 
     const key = "update-product";
@@ -257,6 +278,18 @@ const openCakeConfig = async (product: Product) => {
 const handleSaveCakeConfig = async () => {
   if (!selectedProduct) return;
 
+  if (
+    !configForm.smallMultiplier ||
+    configForm.smallMultiplier <= 0 ||
+    !configForm.mediumMultiplier ||
+    configForm.mediumMultiplier <= 0 ||
+    !configForm.largeMultiplier ||
+    configForm.largeMultiplier <= 0
+  ) {
+    message.error("Multipliers must be greater than 0");
+    return;
+  }
+
   try {
     await saveCakeConfig(
       selectedProduct.id,
@@ -319,7 +352,7 @@ const handleSaveCakeConfig = async () => {
         editingId === record.id ? (
           <InputNumber
             value={editingData.price}
-            min={0}
+            parser={parseNumericInput}
             onChange={(value) =>
               setEditingData((prev) => ({
                 ...prev,
@@ -390,9 +423,9 @@ const handleSaveCakeConfig = async () => {
         render: (_, record) => (
           <Space direction="vertical">
 
-            {record.images.length > 0 ? (
+            {(record.images ?? []).length > 0 ? (
               <Space wrap>
-                {record.images.map((image, index) => (
+                {(record.images ?? []).map((image, index) => (
                   <Space
                     key={image.id}
                     direction="vertical"
@@ -422,7 +455,7 @@ const handleSaveCakeConfig = async () => {
                       </Button>
                       <Button
                         size="small"
-                        disabled={index === record.images.length - 1}
+                        disabled={index === (record.images ?? []).length - 1}
                         onClick={() =>
                           handleMoveImageDown(record.id, image.id)
                         }
@@ -548,6 +581,7 @@ const handleSaveCakeConfig = async () => {
             style={{ width: "100%" }}
             placeholder="Price (€)"
             value={price ?? undefined}
+            parser={parseNumericInput}
             onChange={(v) => setPrice(v ?? null)}
           />
         </Col>
@@ -685,6 +719,7 @@ const handleSaveCakeConfig = async () => {
           <InputNumber
             style={{ width: "100%" }}
             value={configForm.smallMultiplier}
+            parser={parseNumericInput}
             onChange={(v) =>
               setConfigForm({
                 ...configForm,
@@ -700,6 +735,7 @@ const handleSaveCakeConfig = async () => {
           <InputNumber
             style={{ width: "100%" }}
             value={configForm.mediumMultiplier}
+            parser={parseNumericInput}
             onChange={(v) =>
               setConfigForm({
                 ...configForm,
@@ -715,6 +751,7 @@ const handleSaveCakeConfig = async () => {
           <InputNumber
             style={{ width: "100%" }}
             value={configForm.largeMultiplier}
+            parser={parseNumericInput}
             onChange={(v) =>
               setConfigForm({
                 ...configForm,
