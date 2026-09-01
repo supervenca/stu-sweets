@@ -81,16 +81,13 @@ test.describe("product creation and image management", () => {
     }
   });
 
-  // KNOWN BUG (fix written, not yet deployed to the demo this suite runs
-  // against): AntD's <Upload multiple> calls `beforeUpload(file, fileList)`
-  // once per selected file, but `fileList` is the *entire* batch every time.
-  // handleUploadImages() naively uploads the whole `fileList` on each call,
-  // so selecting N files at once uploads N×N images instead of N. A fix
-  // exists locally in ProductsPage.tsx (upload only on the last file in the
-  // batch) but is only in the working tree, not committed/deployed — so
-  // this test still pins the CURRENT LIVE (buggy) behavior. Flip the
-  // expected count to 2 once that fix ships to stu-sweets-admin-panel.onrender.com.
-  test("selecting 2 files at once uploads 4 duplicated images, not 2", async ({ page }) => {
+  // Regression test for a bug this suite caught: AntD's <Upload multiple>
+  // calls `beforeUpload(file, fileList)` once per selected file, but
+  // `fileList` is the *entire* batch every time. handleUploadImages() used
+  // to naively upload the whole `fileList` on each call, so selecting N
+  // files at once uploaded N×N images instead of N. Fixed by only uploading
+  // once, on the last file in the batch (ProductsPage.tsx).
+  test("selecting 2 files at once uploads exactly 2 images, not 4", async ({ page }) => {
     const token = readStoredAdminToken();
     const api = await backendContext();
     const productName = uniqueName("e2e-product-dupe-bug");
@@ -112,7 +109,7 @@ test.describe("product creation and image management", () => {
 
       await row.locator('input[type="file"]').setInputFiles([testImage, testImage]);
 
-      await expect(row.locator("img")).toHaveCount(4, { timeout: 30_000 });
+      await expect(row.locator("img")).toHaveCount(2, { timeout: 30_000 });
     } finally {
       if (productId) {
         await deleteProductViaApi(api, token, productId).catch(() => {});
@@ -121,13 +118,11 @@ test.describe("product creation and image management", () => {
     }
   });
 
-  // Regression test for the "delay before the max-size error appears" issue.
-  // A client-side size check exists locally in ProductsPage.tsx's
-  // beforeUpload (rejects oversized files before any network request), but
-  // it isn't committed/deployed yet either — skipped until it ships, since
-  // the live demo still only validates size server-side (slow round trip,
-  // and the error text is the older "Max size is 5MB" wording, not this one).
-  test.skip("an oversized file is rejected immediately, client-side, with no image added", async ({ page }) => {
+  // Regression test for the "delay before the max-size error appears" issue:
+  // beforeUpload now rejects oversized files client-side (ProductsPage.tsx),
+  // before any network request — so the error should show up near-instantly
+  // rather than after a full upload round trip, and no image gets added.
+  test("an oversized file is rejected immediately, client-side, with no image added", async ({ page }) => {
     const token = readStoredAdminToken();
     const api = await backendContext();
     const productName = uniqueName("e2e-product-oversized");
