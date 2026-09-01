@@ -5,10 +5,21 @@ stu-sweets-admin/node_modules/
 
 # Environment variables
 stu-sweets-backend/.env
+stu-sweets-backend/.env.test
 stu-sweets-frontend/.env
+stu-sweets-admin/.env.e2e
 
 # Prisma generated files
 stu-sweets-backend/src/generated/prisma/
+
+# Build output
+stu-sweets-backend/dist/
+stu-sweets-backend/*.tsbuildinfo
+
+# Playwright
+stu-sweets-admin/playwright-report/
+stu-sweets-admin/test-results/
+stu-sweets-admin/e2e/.auth/
 
 # macOS
 .DS_Store

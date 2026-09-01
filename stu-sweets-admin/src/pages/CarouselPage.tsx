@@ -22,6 +22,7 @@ import {
 import { useCarouselStore } from "../stores/carousel.store";
 import { getImageUrl } from "../shared/utils/getImageUrl";
 import { getApiErrorMessage } from "../shared/utils/apiError";
+import { MAX_IMAGE_SIZE_BYTES } from "../shared/utils/fileValidation";
 
 const { Title, Text } = Typography;
 
@@ -131,6 +132,11 @@ const CarouselPage = () => {
           accept="image/*"
           showUploadList={false}
           beforeUpload={(file) => {
+            if (file.size > MAX_IMAGE_SIZE_BYTES) {
+              message.error(`${file.name} exceeds 5MB limit`);
+              return Upload.LIST_IGNORE;
+            }
+
             handleUpload(file);
             return false;
           }}

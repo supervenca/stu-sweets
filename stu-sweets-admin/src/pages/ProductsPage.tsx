@@ -14,6 +14,7 @@ import { useCakeConfigStore } from "../stores/cakeConfig.store";
 import { useResponsive, TABLE_CONFIG } from "../shared/responsive";
 import { getImageUrl } from "../shared/utils/getImageUrl";
 import { getApiErrorMessage } from "../shared/utils/apiError";
+import { MAX_IMAGE_SIZE_BYTES } from "../shared/utils/fileValidation";
 
 import type { CakeConfigPayload } from "../types/cakeConfig.types";
 import { getCakeConfig } from "../api/cakeConfig.api";
@@ -484,11 +485,24 @@ const handleSaveCakeConfig = async () => {
             <Upload
               multiple
               showUploadList={false}
-              beforeUpload={(_file, fileList) => {
-                handleUploadImages(
-                  record.id,
-                  fileList
-                );
+              beforeUpload={(file, fileList) => {
+                if (file.size > MAX_IMAGE_SIZE_BYTES) {
+                  message.error(`${file.name} exceeds 5MB limit`);
+                  return Upload.LIST_IGNORE;
+                }
+
+                const isLastFile =
+                  fileList.indexOf(file) === fileList.length - 1;
+
+                if (isLastFile) {
+                  const validFiles = fileList.filter(
+                    (f) => f.size <= MAX_IMAGE_SIZE_BYTES
+                  );
+
+                  if (validFiles.length > 0) {
+                    handleUploadImages(record.id, validFiles);
+                  }
+                }
 
                 return false;
               }}

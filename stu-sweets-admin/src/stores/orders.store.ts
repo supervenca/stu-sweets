@@ -135,7 +135,11 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
       try {
         const message = JSON.parse(event.data);
 
-        if (message.event === "order.created") {
+        if (
+          message.event === "order.created" ||
+          message.event === "order.updated" ||
+          message.event === "order.deleted"
+        ) {
           await get().fetchOrders();
         }
       } catch (err) {

@@ -1,6 +1,7 @@
 import prisma from "../prisma/client.js";
 import { z } from "zod";
 import { upsertPickupSlotSchema } from "../schemas/pickup.schema.js";
+import { HttpError } from "../utils/httpError.js";
 
 type UpsertPickupSlotData = z.infer<typeof upsertPickupSlotSchema>;
 
@@ -116,17 +117,18 @@ export async function validatePickupDate(date: Date, newCakeQuantity: number) {
     (1000 * 60 * 60 * 24);
 
   if (diffDays < settings.minPreparationDays) {
-    throw new Error(
+    throw new HttpError(
+      400,
       `Pickup date requires at least ${settings.minPreparationDays} preparation days`
     );
   }
 
   if (capacity === 0) {
-    throw new Error("Pickup date is unavailable");
+    throw new HttpError(400, "Pickup date is unavailable");
   }
 
   if (booked + newCakeQuantity > capacity) {
-    throw new Error("Pickup date is fully booked");
+    throw new HttpError(400, "Pickup date is fully booked");
   }
 }
 

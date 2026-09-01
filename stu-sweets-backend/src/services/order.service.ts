@@ -1,6 +1,6 @@
 import prisma from "../prisma/client.js";
 import { Product, CakeConfig } from "@prisma/client";
-import { broadcastNewOrder } from "../ws/wsBroadcast.js";
+import { broadcastNewOrder, broadcastOrderUpdated, broadcastOrderDeleted } from "../ws/wsBroadcast.js";
 import { CreateOrderDto, UpdateOrderDto, OrderItemDto } from "../types/order.types.js";
 import { HttpError } from "../utils/httpError.js";
 import { validatePickupDate } from "./pickup.service.js";
@@ -362,6 +362,8 @@ export async function updateOrder(id: number, data: UpdateOrderDto) {
         },
       });
 
+      broadcastOrderUpdated(updated.id, updated.status);
+
       return updated;
     });
   } catch (e: any) {
@@ -374,7 +376,11 @@ export async function updateOrder(id: number, data: UpdateOrderDto) {
 
 export async function deleteOrder(id: number) {
   try {
-    return await prisma.order.delete({ where: { id } });
+    const deleted = await prisma.order.delete({ where: { id } });
+
+    broadcastOrderDeleted(deleted.id);
+
+    return deleted;
   } catch (e: any) {
     if (e.code === "P2025") {
       throw new HttpError(404, "Order not found");
