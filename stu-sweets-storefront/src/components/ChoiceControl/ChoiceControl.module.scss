@@ -1,0 +1,111 @@
+// Shared styles for Checkbox.tsx and Radio.tsx (UI Kit → Choice Control + Indicators).
+// Row: min-height 44, gap 12, Text/Small. Indicator: 20×20.
+
+.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-height: var(--size-control-m);
+  border-radius: var(--radius-sm);
+  font: var(--type-small);
+  color: var(--text);
+  cursor: pointer;
+
+  // Focus (keyboard): accent outline around the whole row.
+  &:has(.input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  &:has(.input:disabled) {
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+}
+
+// Visually hidden but focusable and announced by screen readers.
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.indicator {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--on-accent);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.box {
+  border-radius: var(--radius-sm);
+}
+
+.circle {
+  border-radius: 50%;
+}
+
+.check {
+  width: 16px;
+  height: 16px;
+  visibility: hidden;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--on-accent);
+  visibility: hidden;
+}
+
+.label {
+  min-width: 0;
+}
+
+// ---------- States ----------
+.choice:hover .input:not(:disabled) + .indicator {
+  border-color: var(--accent-hover);
+}
+
+.input:checked + .indicator {
+  border-color: var(--accent);
+  background: var(--accent);
+
+  .check,
+  .dot {
+    visibility: visible;
+  }
+}
+
+.choice:hover .input:checked:not(:disabled) + .indicator {
+  border-color: var(--accent-hover);
+}
+
+.input:focus-visible + .indicator {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.input:disabled + .indicator {
+  border-color: var(--border);
+  background: var(--surface-muted);
+}
+
+.input:disabled:checked + .indicator {
+  border-color: var(--accent);
+  background: var(--accent);
+  opacity: 0.45;
+}

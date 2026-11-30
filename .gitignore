@@ -1,12 +1,12 @@
 # Node.js dependencies
 stu-sweets-backend/node_modules/
-stu-sweets-frontend/node_modules/
+stu-sweets-storefront/node_modules/
 stu-sweets-admin/node_modules/
 
 # Environment variables
 stu-sweets-backend/.env
 stu-sweets-backend/.env.test
-stu-sweets-frontend/.env
+stu-sweets-storefront/.env
 stu-sweets-admin/.env.e2e
 
 # Prisma generated files
@@ -31,3 +31,6 @@ comment.txt
 *.md
 !README.md
 !**/README.md
+
+# Figma design
+stu-sweets-design-export/*

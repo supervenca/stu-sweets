@@ -1,0 +1,79 @@
+// Shared look of the input box from UI Kit → Form Field ("Control" layer):
+// used by TextField, TextArea and Select. States come from the wrapper:
+//   :focus-within / [data-open] → 2px accent border (2nd px is an inset shadow,
+//                                  so the box doesn't grow)
+//   [data-invalid]              → error border
+//   [data-disabled]             → muted fill, 45% opacity
+
+@mixin box {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-height: var(--size-control-l); // 52px
+  padding: 0 var(--spacing-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: var(--type-body);
+  transition: border-color 0.15s ease;
+
+  &:focus-within,
+  &[data-open] {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  &[data-invalid] {
+    border-color: var(--error);
+  }
+
+  &[data-invalid]:focus-within {
+    box-shadow: inset 0 0 0 1px var(--error);
+  }
+
+  &[data-disabled] {
+    background: var(--surface-muted);
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+// The native <input>/<textarea> inside the box: no own chrome.
+@mixin bare-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: inherit;
+  font: inherit;
+
+  &::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+// Leading icon (calendar/clock): 24px, text color.
+// Trailing icon (arrow): 24px, 60% opacity.
+@mixin icon($kind: leading) {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--size-icon-l);
+  height: var(--size-icon-l);
+
+  @if $kind == trailing {
+    opacity: 0.6;
+  }
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}

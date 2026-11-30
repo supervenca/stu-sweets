@@ -1,0 +1,100 @@
+/*
+ * Design tokens — Stu Sweets storefront.
+ *
+ * Source of truth: Figma file "Stu Sweets DEV" → UI Kit styles & variables
+ * (see stu-sweets-design-export/design-spec.md).
+ * Do not hardcode hex/px values in component styles — use these variables.
+ * Breakpoints can't be CSS variables (they don't work inside @media), they
+ * live in styles/_breakpoints.scss.
+ */
+
+:root {
+  /* ---------- Colors: semantic ---------- */
+  --background: #fbf5f0;     /* фон страницы */
+  --surface: #fffdfc;        /* карточки, поля, меню */
+  --surface-muted: #f4e9e1;  /* мягкое выделение, disabled, skeleton-загрузка */
+  --text: #271f1d;           /* основной текст и иконки */
+  --text-muted: #756a66;     /* второстепенный текст и подсказки */
+  --on-accent: #fffdfc;      /* текст и иконки на акцентном фоне */
+  --border: #d9cbc5;         /* границы и разделители */
+  --accent: #8a5a63;         /* действия, ссылки, выбор, фокус */
+  --accent-hover: #9e5562;   /* акцент при наведении */
+  --error: #a05056;          /* ошибки заполнения и действий */
+  --success: #4e7b61;        /* подтверждение успешного действия */
+  --color-accent-soft: #e9c9c0;    /* мягкий акцент (Figma: accent-soft) */
+  --surface-transparent: #fffdfccc; /* surface 80% — поверх фото (стрелки галереи) */
+
+  /* Focus ring for buttons/fields (State=Focus: border 2px accent + this ring).
+     Separate color, not the accent variable. */
+  --focus-ring: 0 0 0 3px rgba(119, 40, 62, 0.45);
+
+  /* ---------- Colors: cake swatches ----------
+     The product/* variables were deleted in Figma (2026-11-30): cake colors
+     are product data and should come from the catalog (backend). Kept until
+     the backend provides colors, so the swatches can render meanwhile. */
+  --color-product-pink: #cf8e88;   /* Пудровый */
+  --color-product-red: #9e5562;    /* Розовый */
+  --color-product-berry: #8a5a63;  /* Ягодный */
+  --color-product-sage: #8ea79b;   /* Шалфей */
+  --color-product-green: #4e7b61;  /* Зелёный */
+  --color-product-white: #fffdfc;  /* Белый */
+  --color-product-black: #271f1d;  /* Чёрный */
+
+  /* ---------- Typography: families ----------
+     Viaoda Libre — заголовки. Open Sans — текст, навигация, формы, цены.
+     Both have Cyrillic, so RU/BG/EN look the same. */
+  --font-heading: 'Viaoda Libre', 'Times New Roman', serif;
+  --font-text: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* ---------- Typography: text styles ----------
+     `font` shorthand: weight size/line-height family.
+     Usage: `font: var(--type-body);`  (letter-spacing is 0 unless noted) */
+  --type-display: 400 64px/72px var(--font-heading); /* deleted in Figma, unused on screens */
+  --type-heading-page: 400 48px/56px var(--font-heading);
+  --type-heading-section: 400 32px/40px var(--font-heading);
+  --type-heading-group: 400 24px/32px var(--font-heading);
+  --type-body: 400 16px/24px var(--font-text);
+  --type-small: 400 14px/20px var(--font-text);
+  --type-caption: 400 12px/16px var(--font-text);
+  --type-label: 600 14px/20px var(--font-text);
+  --type-action: 600 16px/24px var(--font-text);
+  --type-commerce-title: 400 20px/28px var(--font-text);
+  --type-commerce-price: 600 20px/28px var(--font-text);
+
+  /* Home page only (Figma styles Desktop/Hero and Desktop/Header — the home
+     keeps its own sizes on purpose). Add `letter-spacing: var(--tracking-display)`. */
+  --type-desktop-hero: 400 76px/80px var(--font-heading);   /* «Специальное предложение» */
+  --type-desktop-header: 400 44px/56px var(--font-heading); /* «Бестселлеры» */
+  --tracking-display: 0.03em;
+
+  /* ---------- Spacing (base step 4px) ---------- */
+  --spacing-0: 0;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+
+  /* ---------- Radius ----------
+     NB: many layers in Figma are bound to radius-sm (4) but actually drawn
+     with 8 (e.g. all Buttons). Follow the drawn value → radius-md. */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 999px;
+
+  /* ---------- Sizes ---------- */
+  --size-control-m: 44px;  /* кнопки, поля, опции — размер M */
+  --size-control-l: 52px;  /* размер L */
+  --size-icon-s: 16px;
+  --size-icon-m: 20px;
+  --size-icon-l: 24px;
+  /* Max content width. The Figma variable was deleted, but every desktop
+     screen's Main block is still 1240px wide. */
+  --size-content: 1240px;
+}

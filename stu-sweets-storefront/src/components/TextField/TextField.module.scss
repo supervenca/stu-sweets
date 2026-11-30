@@ -1,0 +1,14 @@
+@use '@/components/FormField/control';
+
+.box {
+  @include control.box;
+}
+
+.input {
+  @include control.bare-input;
+  height: calc(var(--size-control-l) - 2px); // full box height minus borders → whole box is clickable
+}
+
+.leadingIcon {
+  @include control.icon(leading);
+}

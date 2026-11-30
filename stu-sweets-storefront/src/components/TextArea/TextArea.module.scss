@@ -1,0 +1,14 @@
+@use '@/components/FormField/control';
+
+.box {
+  @include control.box;
+  align-items: stretch;
+  padding: 0;
+}
+
+.textarea {
+  @include control.bare-input;
+  min-height: 110px; // 112px box minus borders
+  padding: var(--spacing-3);
+  resize: vertical;
+}

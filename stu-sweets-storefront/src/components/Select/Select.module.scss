@@ -1,0 +1,103 @@
+@use '@/components/FormField/control';
+
+.root {
+  position: relative;
+}
+
+// Closed state = Form Field, Type=Select.
+.box {
+  @include control.box;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.placeholder {
+  color: var(--text-muted);
+}
+
+.leadingIcon {
+  @include control.icon(leading);
+}
+
+.trailingIcon {
+  @include control.icon(trailing);
+}
+
+// Dropdown / Options panel: 8px below the field, padding 8, gap 4.
+// No shadow in the design — the border separates it from the page.
+.panel {
+  position: absolute;
+  top: calc(100% + var(--spacing-2));
+  right: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  max-height: 296px; // ~6 options, then scroll
+  margin: 0;
+  padding: var(--spacing-2);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  list-style: none;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// Dropdown / Option: Default / Hover / Selected / Disabled.
+// Selected = muted fill + accent text (no checkmark since the 2026-11-30 design update).
+.option {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-height: var(--size-control-m);
+  padding: var(--spacing-3);
+  border-radius: var(--radius-sm);
+  font: var(--type-body);
+  color: var(--text);
+  cursor: pointer;
+
+  &[data-active] {
+    background: var(--surface-muted);
+  }
+
+  &[aria-selected='true'] {
+    background: var(--surface-muted);
+    color: var(--accent);
+  }
+
+  &[aria-disabled='true'] {
+    color: var(--text-muted);
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.optionLabel {
+  flex: 1;
+  min-width: 0;
+}

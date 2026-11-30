@@ -1,0 +1,22 @@
+// Gap is drawn as 12px in Figma (bound to spacing-2 = 8 ⚠, drawn value wins).
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.label {
+  font: var(--type-label);
+  color: var(--text);
+}
+
+// "Комментарий · необязательно" — in the design the whole label is UI/Label;
+// keep the suffix the same style.
+.hint {
+  font: inherit;
+}
+
+.error {
+  font: var(--type-small);
+  color: var(--error);
+}

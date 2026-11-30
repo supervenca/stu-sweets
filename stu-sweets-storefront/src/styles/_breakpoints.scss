@@ -1,0 +1,30 @@
+// Breakpoints — DRAFT.
+// Values are placeholders until the mobile design is finished: Figma currently
+// has desktop frames at 1440px; mobile (390px) is still in progress.
+// Breakpoints can't be CSS variables (var() doesn't work inside @media),
+// so they live here as SCSS variables + mixins.
+//
+// Approach: mobile-first — base styles are for mobile, mixins add styles
+// from a given width up.
+//
+// Usage in a *.module.scss:
+//   @use '@/styles/breakpoints' as *;
+//   .card {
+//     padding: var(--spacing-4);
+//     @include desktop { padding: var(--spacing-6); }
+//   }
+
+$bp-tablet: 768px;   // TODO: confirm once mobile/tablet layouts are ready
+$bp-desktop: 1200px; // TODO: confirm once mobile/tablet layouts are ready
+
+@mixin tablet {
+  @media (min-width: $bp-tablet) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: $bp-desktop) {
+    @content;
+  }
+}
