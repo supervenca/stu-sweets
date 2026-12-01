@@ -16,18 +16,15 @@ export const getCategories = async (_req: Request, res: Response) => {
 
 export const createCategory = async (req: Request, res: Response) => {
 
-  const { name, requiresPickupSlot = false, requiresCakeOptions = false } =
-    createCategorySchema.parse(req.body);
+  const data = createCategorySchema.parse(req.body);
 
   try {
-    const category = await prisma.category.create({
-      data: { name, requiresPickupSlot, requiresCakeOptions },
-    });
+    const category = await prisma.category.create({ data });
 
     res.status(201).json(category);
   } catch (err: any) {
     if (err.code === "P2002") {
-      throw new HttpError(409, "Category already exists");
+      throw new HttpError(409, "A category with this name already exists");
     }
 
     throw err;
@@ -54,6 +51,9 @@ export const updateCategory = async (req: Request, res: Response) => {
   } catch (err: any) {
     if (err.code === "P2025") {
       throw new HttpError(404, "Category not found");
+    }
+    if (err.code === "P2002") {
+      throw new HttpError(409, "A category with this name already exists");
     }
 
     throw err;

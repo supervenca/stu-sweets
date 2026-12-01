@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import {
   getAllOrders,
   getOrderById,
+  getOrderByPublicToken,
   createOrder,
   updateOrder,
   deleteOrder,
@@ -9,16 +10,26 @@ import {
 import { createOrderSchema, updateOrderSchema } from "../schemas/order.schema.js";
 import { HttpError } from "../utils/httpError.js";
 
-export async function getAllOrdersPublicController(req: Request, res: Response) {
+export async function getAllOrdersController(req: Request, res: Response) {
   const orders = await getAllOrders();
   return res.json(orders);
 }
 
-export async function getOrderByIdPublicController(req: Request, res: Response) {
+// Admin-only (internal route): looks an order up by its sequential id.
+export async function getOrderByIdController(req: Request, res: Response) {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) throw new HttpError(400, "Invalid order id");
 
   const order = await getOrderById(id);
+  if (!order) throw new HttpError(404, "Order not found");
+
+  return res.json(order);
+}
+
+// Public: the customer gets their order by the unguessable publicToken
+// returned from POST /orders — never by the sequential id.
+export async function getOrderByPublicTokenController(req: Request, res: Response) {
+  const order = await getOrderByPublicToken(String(req.params.token));
   if (!order) throw new HttpError(404, "Order not found");
 
   return res.json(order);

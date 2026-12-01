@@ -1,8 +1,15 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
 import { uniqueName, backendContext, deleteProductViaApi, readStoredAdminToken } from "./helpers/api";
+
+// The create form has one name input per language (BG / EN / RU); all are required.
+async function fillProductName(page: Page, name: string) {
+  for (const lang of ["BG", "EN", "RU"]) {
+    await page.getByPlaceholder(`Name (${lang})`).fill(name);
+  }
+}
 import { STORAGE_STATE_PATH } from "./global-setup";
 
 test.use({ storageState: STORAGE_STATE_PATH });
@@ -26,7 +33,7 @@ test.describe("product creation and image management", () => {
     try {
       await page.goto("/products");
 
-      await page.getByPlaceholder("Name").fill(productName);
+      await fillProductName(page, productName);
       await page.getByPlaceholder("Price (€)").fill("9.5");
       await page.getByRole("button", { name: "Add" }).click();
 
@@ -40,7 +47,7 @@ test.describe("product creation and image management", () => {
         headers: { Authorization: `Bearer ${token}` },
       });
       const products = await productsRes.json();
-      productId = products.find((p: { name: string }) => p.name === productName)?.id;
+      productId = products.find((p: { nameEn: string }) => p.nameEn === productName)?.id;
       expect(productId).toBeTruthy();
 
       // Upload two images one at a time (the multi-select-in-one-batch case
@@ -95,7 +102,7 @@ test.describe("product creation and image management", () => {
 
     try {
       await page.goto("/products");
-      await page.getByPlaceholder("Name").fill(productName);
+      await fillProductName(page, productName);
       await page.getByPlaceholder("Price (€)").fill("9.5");
       await page.getByRole("button", { name: "Add" }).click();
       await expect(page.getByText("Product added!")).toBeVisible({ timeout: 30_000 });
@@ -105,7 +112,7 @@ test.describe("product creation and image management", () => {
         headers: { Authorization: `Bearer ${token}` },
       });
       const products = await productsRes.json();
-      productId = products.find((p: { name: string }) => p.name === productName)?.id;
+      productId = products.find((p: { nameEn: string }) => p.nameEn === productName)?.id;
 
       await row.locator('input[type="file"]').setInputFiles([testImage, testImage]);
 
@@ -131,7 +138,7 @@ test.describe("product creation and image management", () => {
 
     try {
       await page.goto("/products");
-      await page.getByPlaceholder("Name").fill(productName);
+      await fillProductName(page, productName);
       await page.getByPlaceholder("Price (€)").fill("9.5");
       await page.getByRole("button", { name: "Add" }).click();
       await expect(page.getByText("Product added!")).toBeVisible({ timeout: 30_000 });
@@ -141,7 +148,7 @@ test.describe("product creation and image management", () => {
         headers: { Authorization: `Bearer ${token}` },
       });
       const products = await productsRes.json();
-      productId = products.find((p: { name: string }) => p.name === productName)?.id;
+      productId = products.find((p: { nameEn: string }) => p.nameEn === productName)?.id;
 
       await row.locator('input[type="file"]').setInputFiles(oversizedFile);
 

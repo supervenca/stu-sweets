@@ -2,6 +2,8 @@ import { create } from "zustand";
 import api from "../api/httpClient";
 import { getApiErrorMessage } from "../shared/utils/apiError";
 import { getAuthToken } from "../shared/utils/authToken";
+import type { LocalizedName } from "../types/translations.types";
+import type { CakeColorOption, CakeFlavorOption } from "../types/cakeConfig.types";
 
 export interface OrderItem {
   id: number;
@@ -9,22 +11,21 @@ export interface OrderItem {
   quantity: number;
   price: number;
   certificate: boolean;
-  product?: {
+  product?: LocalizedName & {
     id: number;
-    name: string;
     price: number;
-    category?: {
+    category?: LocalizedName & {
       id: number;
-      name: string;
       requiresCakeOptions: boolean;
     };
   };
+  // Snapshot of the options chosen at order time.
   cakeConfig?: {
     size?: "SMALL" | "MEDIUM" | "LARGE";
-    flavor?: string;
-    color?: string;
-    message?: string;
-    messageColor?: string;
+    flavor?: CakeFlavorOption | null;
+    color?: CakeColorOption | null;
+    message?: string | null;
+    messageColor?: CakeColorOption | null;
   };
 }
 

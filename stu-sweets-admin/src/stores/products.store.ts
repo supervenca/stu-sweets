@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import api from "../api/httpClient";
 import { getApiErrorMessage } from "../shared/utils/apiError";
+import type { LocalizedDescription, LocalizedName } from "../types/translations.types";
 
 export type ProductImage = {
   id: number;
@@ -8,31 +9,25 @@ export type ProductImage = {
   sortOrder: number;
 };
 
-export type Product = {
+export type Product = LocalizedName & LocalizedDescription & {
   id: number;
-  name: string;
   price: number;
-  description: string;
   images: ProductImage[];
   categoryId: number | null;
-  category?: {
+  category?: LocalizedName & {
     id: number;
-    name: string;
     requiresCakeOptions: boolean;
   };
   subCategoryId?: number | null;
-  subCategory?: {
+  subCategory?: LocalizedName & {
     id: number;
-    name: string;
   };
   isBestseller?: boolean;
   isCartRecommendation?: boolean;
 };
 
-type CreateProductDto = {
-  name: string;
+type CreateProductDto = LocalizedName & LocalizedDescription & {
   price: number;
-  description: string;
   categoryId: number | null;
   subCategoryId?: number | null;
   isBestseller?: boolean;

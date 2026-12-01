@@ -1,15 +1,14 @@
 import { Router } from "express";
 import {
   createOrderController,
-  getOrderByIdPublicController,
+  getOrderByPublicTokenController,
 } from "../controllers/order.controller.js";
+import { orderRateLimiter } from "../middlewares/rateLimit.middleware.js";
 
+// Public routes (storefront)
 const router = Router();
 
-
-router.get("/:id", getOrderByIdPublicController);
-router.post("/", createOrderController);
+router.get("/:token", getOrderByPublicTokenController);
+router.post("/", orderRateLimiter, createOrderController);
 
 export default router;
-
-//public routes

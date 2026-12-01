@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { useCategoriesStore, type Category } from "../stores/categories.store";
 
-import { Row, Col, Table, Input, Button, Space, Popconfirm, Typography, message, Select, Tag } from "antd";
+import { Row, Col, Table, Button, Space, Popconfirm, Typography, message, Select, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 
 import { TABLE_CONFIG, tableCellStyle, useResponsive } from "../shared/responsive";
 import { getApiErrorMessage } from "../shared/utils/apiError";
+import { emptyName, hasAllNames, pickName, trimName } from "../shared/utils/translations";
+import { LocalizedInputs, LocalizedText } from "../components/LocalizedInputs";
+import type { LocalizedName } from "../types/translations.types";
 
 const { Title, Text } = Typography;
 
@@ -20,9 +23,9 @@ const CategoriesPage = () => {
     deleteCategory
   } = useCategoriesStore();
 
-  const [name, setName] = useState("");
+  const [name, setName] = useState<LocalizedName>(emptyName());
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [editingName, setEditingName] = useState("");
+  const [editingName, setEditingName] = useState<LocalizedName>(emptyName());
   const [pendingId, setPendingId] = useState<number | null>(null);
   const [requiresPickupSlot, setRequiresPickupSlot] = useState(false);
   const [requiresCakeOptions, setRequiresCakeOptions] = useState(false);
@@ -31,8 +34,9 @@ const CategoriesPage = () => {
   const [editingRequiresCakeOptions, setEditingRequiresCakeOptions] =
   useState<boolean>(false);
 
-  const isAddDisabled = !name.trim();
-  const isSaveDisabled = !editingName.trim();
+  // BG / EN / RU names are all required
+  const isAddDisabled = !hasAllNames(name);
+  const isSaveDisabled = !hasAllNames(editingName);
 
   const { isMobile, isTablet } = useResponsive();
 
@@ -53,16 +57,16 @@ const CategoriesPage = () => {
   }, [error]);
 
   const handleCreate = async () => {
-    if (!name.trim()) return;
+    if (!hasAllNames(name)) return;
 
     const key = "create-category";
 
     message.loading({ content: "Creating...", key });
 
     try {
-      await createCategory(name, requiresPickupSlot, requiresCakeOptions);
+      await createCategory(trimName(name), requiresPickupSlot, requiresCakeOptions);
       message.success({ content: "Category created", key });
-      setName("");
+      setName(emptyName());
       setRequiresPickupSlot(false);
       setRequiresCakeOptions(false);
     } catch (err) {
@@ -74,7 +78,7 @@ const CategoriesPage = () => {
   };
 
   const handleSave = async (id: number) => {
-  if (!editingName.trim()) return;
+  if (!hasAllNames(editingName)) return;
 
   setPendingId(id);
 
@@ -84,7 +88,7 @@ const CategoriesPage = () => {
 
   try {
     await updateCategory(id, {
-      name: editingName,
+      ...trimName(editingName),
       requiresPickupSlot: editingRequiresPickupSlot,
       requiresCakeOptions: editingRequiresCakeOptions,
     });
@@ -130,13 +134,14 @@ const CategoriesPage = () => {
       }),
       render: (_, record) =>
         editingId === record.id ? (
-          <Input
+          <LocalizedInputs
+            prefix="name"
+            size="small"
             value={editingName}
-            onChange={(e) => setEditingName(e.target.value)}
-            autoFocus
+            onChange={setEditingName}
           />
         ) : (
-          record.name
+          <LocalizedText prefix="name" value={record} />
         ),
     },
     {
@@ -203,7 +208,7 @@ const CategoriesPage = () => {
             <Button
               onClick={() => {
                 setEditingId(null);
-                setEditingName("");
+                setEditingName(emptyName());
                 setEditingRequiresPickupSlot(false);
                 setEditingRequiresCakeOptions(false);
               }}
@@ -216,7 +221,7 @@ const CategoriesPage = () => {
             <Button
               onClick={() => {
                 setEditingId(record.id);
-                setEditingName(record.name);
+                setEditingName(pickName(record));
                 setEditingRequiresPickupSlot(record.requiresPickupSlot);
                 setEditingRequiresCakeOptions(record.requiresCakeOptions);
               }}
@@ -245,13 +250,13 @@ const CategoriesPage = () => {
       </Title>
 
       {/* CREATE */}
-      <Row gutter={[8, 8]} wrap={isMobile} style={{ marginBottom: 16, alignItems: "center" }}>
+      <Row gutter={[8, 8]} wrap={isMobile} style={{ marginBottom: 16, alignItems: "flex-start" }}>
         <Col flex={isMobile ? "100%" : "320px"}>
-          <Input
+          <LocalizedInputs
+            prefix="name"
             placeholder="Category name"
-            style={{ width: "100%" }}
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={setName}
           />
         </Col>
         <Col flex={isMobile ? "100%" : "320px"}>

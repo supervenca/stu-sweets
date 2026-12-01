@@ -2,7 +2,7 @@ export interface InvoiceItem {
   quantity: number;
   price: number;
   product?: {
-    name: string;
+    nameBg: string;
   };
 }
 

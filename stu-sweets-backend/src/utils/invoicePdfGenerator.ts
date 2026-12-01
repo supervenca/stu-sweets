@@ -48,7 +48,7 @@ export function generateInvoicePdf(invoice: Invoice): Promise<Buffer> {
     invoice.order?.items?.forEach((item) => {
         const y = doc.y;
 
-        const name = item.product?.name ?? "Product";
+        const name = item.product?.nameBg ?? "Product";
         const total = item.quantity * item.price;
 
         doc.text(name, 50, y);

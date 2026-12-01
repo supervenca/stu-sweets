@@ -1,14 +1,13 @@
 import { create } from "zustand";
 import api from "../api/httpClient";
 import { getApiErrorMessage } from "../shared/utils/apiError";
+import type { LocalizedName } from "../types/translations.types";
 
-export type SubCategory = {
+export type SubCategory = LocalizedName & {
   id: number;
-  name: string;
   categoryId: number;
-  category?: {
+  category?: LocalizedName & {
     id: number;
-    name: string;
   };
 };
 
@@ -18,11 +17,10 @@ type SubCategoriesState = {
   error: string | null;
 
   fetchSubCategories: () => Promise<void>;
-  createSubCategory: (name: string, categoryId: number) => Promise<void>;
+  createSubCategory: (name: LocalizedName, categoryId: number) => Promise<void>;
   updateSubCategory: (
         id: number,
-        data: {
-            name?: string;
+        data: Partial<LocalizedName> & {
             categoryId?: number;
         }
         ) => Promise<void>;
@@ -46,7 +44,7 @@ export const useSubCategoriesStore = create<SubCategoriesState>((set) => ({
 
   createSubCategory: async (name, categoryId) => {
     try {
-      const res = await api.post("/internal/sub-categories", { name, categoryId });
+      const res = await api.post("/internal/sub-categories", { ...name, categoryId });
       set((state) => ({
         subCategories: [...state.subCategories, res.data],
       }));

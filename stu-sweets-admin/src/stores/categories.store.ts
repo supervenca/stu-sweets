@@ -1,10 +1,10 @@
 import { create } from "zustand";
 import api from "../api/httpClient";
 import { getApiErrorMessage } from "../shared/utils/apiError";
+import type { LocalizedName } from "../types/translations.types";
 
-export type Category = {
+export type Category = LocalizedName & {
   id: number;
-  name: string;
   requiresPickupSlot: boolean;
   requiresCakeOptions: boolean;
 };
@@ -15,11 +15,10 @@ type CategoriesState = {
   error: string | null;
 
   fetchCategories: () => Promise<void>;
-  createCategory: (name: string, requiresPickupSlot: boolean, requiresCakeOptions: boolean) => Promise<void>;
+  createCategory: (name: LocalizedName, requiresPickupSlot: boolean, requiresCakeOptions: boolean) => Promise<void>;
   updateCategory: (
   id: number,
-  data: {
-    name?: string;
+  data: Partial<LocalizedName> & {
     requiresPickupSlot?: boolean;
     requiresCakeOptions?: boolean;
   }
@@ -42,9 +41,9 @@ export const useCategoriesStore = create<CategoriesState>((set) => ({
     }
   },
 
-  createCategory: async (name: string, requiresPickupSlot: boolean, requiresCakeOptions: boolean) => {
+  createCategory: async (name: LocalizedName, requiresPickupSlot: boolean, requiresCakeOptions: boolean) => {
     try {
-      const res = await api.post("/internal/categories", { name, requiresPickupSlot, requiresCakeOptions });
+      const res = await api.post("/internal/categories", { ...name, requiresPickupSlot, requiresCakeOptions });
       set((state) => ({
         categories: [...state.categories, res.data],
       }));
@@ -53,8 +52,7 @@ export const useCategoriesStore = create<CategoriesState>((set) => ({
     }
   },
 
-  updateCategory: async (id: number, data: {
-    name?: string;
+  updateCategory: async (id: number, data: Partial<LocalizedName> & {
     requiresPickupSlot?: boolean;
     requiresCakeOptions?: boolean;
   }) => {

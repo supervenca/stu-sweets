@@ -1,6 +1,14 @@
+import { randomUUID } from "node:crypto";
+import { Prisma } from "@prisma/client";
 import prisma from "../prisma/client.js";
 import { CreateCakeConfigDto, UpdateCakeConfigDto } from "../types/cakeConfig.types.js";
 import { HttpError } from "../utils/httpError.js";
+
+// New options come without an id — give them one; existing ones keep theirs,
+// so orders that reference an option by id keep resolving after edits.
+function withIds<T extends { id?: string }>(options: T[]): Prisma.InputJsonValue {
+  return options.map((o) => ({ ...o, id: o.id ?? randomUUID() }));
+}
 
 export async function getCakeConfig(
   productId: number
@@ -42,9 +50,9 @@ export async function createCakeConfig(
   return prisma.cakeConfig.create({
     data: {
       productId: data.productId,
-      flavor: data.flavor,
-      color: data.color,
-      messageColor: data.messageColor,
+      flavor: withIds(data.flavor),
+      color: withIds(data.color),
+      messageColor: withIds(data.messageColor),
 
       smallMultiplier: data.smallMultiplier ?? 1,
       mediumMultiplier: data.mediumMultiplier ?? 1.5,
@@ -77,9 +85,9 @@ export async function updateCakeConfig(productId: number, data: UpdateCakeConfig
   await prisma.cakeConfig.update({
     where: { productId },
     data: {
-      ...(data.flavor && { flavor: data.flavor }),
-      ...(data.color && { color: data.color }),
-      ...(data.messageColor && { messageColor: data.messageColor }),
+      ...(data.flavor && { flavor: withIds(data.flavor) }),
+      ...(data.color && { color: withIds(data.color) }),
+      ...(data.messageColor && { messageColor: withIds(data.messageColor) }),
 
       ...(data.smallMultiplier !== undefined && { smallMultiplier: data.smallMultiplier }),
       ...(data.mediumMultiplier !== undefined && { mediumMultiplier: data.mediumMultiplier }),

@@ -19,9 +19,31 @@ import type { OrderItem } from "../stores/orders.store";
 
 import { useResponsive, TABLE_CONFIG} from "../shared/responsive";
 import { getApiErrorMessage } from "../shared/utils/apiError";
+import { displayName } from "../shared/utils/translations";
+import type { CakeColorOption } from "../types/cakeConfig.types";
 
 
 const { Title, Text } = Typography;
+
+// Cake / message color from the order snapshot: swatch + EN name.
+const ColorLabel = ({ color }: { color?: CakeColorOption | null }) =>
+  color ? (
+    <Space size={6}>
+      <span
+        style={{
+          display: "inline-block",
+          width: 14,
+          height: 14,
+          borderRadius: "50%",
+          background: color.hex,
+          border: "1px solid #d9d9d9",
+        }}
+      />
+      {displayName(color)}
+    </Space>
+  ) : (
+    <>—</>
+  );
 
 const OrdersPage = () => {
   const {
@@ -119,7 +141,7 @@ const OrdersPage = () => {
     const itemColumns: ColumnsType<OrderItem> = [
       {
         title: "Product",
-        render: (_, item) => item.product?.name ?? "Unknown",
+        render: (_, item) => displayName(item.product, "Unknown"),
       },
       {
         title: "Qty",
@@ -146,14 +168,14 @@ const OrdersPage = () => {
         title: "Flavor",
         render: (_, item) =>
           isCake(item)
-            ? item.cakeConfig?.flavor ?? "-"
+            ? displayName(item.cakeConfig?.flavor)
             : null,
       },
       {
         title: "Color",
         render: (_, item) =>
           isCake(item)
-            ? item.cakeConfig?.color ?? "—"
+            ? <ColorLabel color={item.cakeConfig?.color} />
             : null,
       },
       {
@@ -167,7 +189,7 @@ const OrdersPage = () => {
         title: "Text Color",
         render: (_, item) =>
           isCake(item)
-            ? item.cakeConfig?.messageColor ?? "—"
+            ? <ColorLabel color={item.cakeConfig?.messageColor} />
             : null,
       },
     ];

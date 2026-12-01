@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Row, Col, Table, Input, Button, Space, Select, Popconfirm, Typography, InputNumber, message, Modal } from "antd";
+import { Row, Col, Table, Button, Space, Select, Popconfirm, Typography, InputNumber, message, Modal } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { Upload } from "antd";
 
@@ -17,11 +17,31 @@ import { getApiErrorMessage } from "../shared/utils/apiError";
 import { MAX_IMAGE_SIZE_BYTES } from "../shared/utils/fileValidation";
 
 import type { CakeConfigPayload } from "../types/cakeConfig.types";
+import type { LocalizedDescription, LocalizedName } from "../types/translations.types";
 import { getCakeConfig } from "../api/cakeConfig.api";
+import {
+  displayName,
+  emptyDescription,
+  emptyName,
+  hasAllNames,
+  pickDescription,
+  optionsHaveAllNames,
+  pickName,
+  trimDescription,
+  trimName,
+  trimOptions,
+} from "../shared/utils/translations";
+import { LocalizedInputs, LocalizedText } from "../components/LocalizedInputs";
+import { CakeOptionsEditor } from "../components/CakeOptionsEditor";
 
 
 const { Title, Text } = Typography;
-const { TextArea } = Input;
+
+type EditingData = LocalizedName & LocalizedDescription & {
+  price: number;
+  categoryId: number | null;
+  subCategoryId: number | null;
+};
 
 const parseNumericInput = (value: string | undefined): number => {
   if (!value || !/^-?\d*\.?\d*$/.test(value)) {
@@ -58,19 +78,19 @@ const ProductsPage = () => {
       removeCakeConfig,
   } = useCakeConfigStore();
 
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
+  const [name, setName] = useState<LocalizedName>(emptyName());
+  const [description, setDescription] = useState<LocalizedDescription>(emptyDescription());
   const [price, setPrice] = useState<number | null>(null);
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [subCategoryId, setSubCategoryId] = useState<number | null>(null);
 
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [editingData, setEditingData] = useState({
-    name: "",
+  const [editingData, setEditingData] = useState<EditingData>({
+    ...emptyName(),
+    ...emptyDescription(),
     price: 0,
-    description: "",
-    categoryId: null as number | null,
-    subCategoryId: null as number | null,
+    categoryId: null,
+    subCategoryId: null,
   });
 
   const [pendingId, setPendingId] = useState<number | null>(null);
@@ -102,8 +122,8 @@ const ProductsPage = () => {
 
   // CREATE
   const handleCreate = async () => {
-    if (!name.trim()) {
-      message.error("Product name is required");
+    if (!hasAllNames(name)) {
+      message.error("Product name is required in BG, EN and RU");
       return;
     }
 
@@ -118,17 +138,17 @@ const ProductsPage = () => {
 
     try {
       await createProduct({
-        name: name.trim(),
+        ...trimName(name),
+        ...trimDescription(description),
         price,
         categoryId,
         subCategoryId,
-        description: description.trim()
       });
 
       message.success({ content: "Product added!", key });
 
-      setName("");
-      setDescription("");
+      setName(emptyName());
+      setDescription(emptyDescription());
       setPrice(null);
       setCategoryId(null);
       setSubCategoryId(null);
@@ -142,6 +162,11 @@ const ProductsPage = () => {
 
   // SAVE
   const handleSave = async (id: number) => {
+    if (!hasAllNames(editingData)) {
+      message.error("Product name is required in BG, EN and RU");
+      return;
+    }
+
     if (!editingData.price || editingData.price <= 0) {
       message.error("Price must be greater than 0");
       return;
@@ -156,8 +181,8 @@ const ProductsPage = () => {
     try {
       await updateProduct(id, {
         ...editingData,
-        name: editingData.name.trim(),
-        description: editingData.description.trim(),
+        ...trimName(editingData),
+        ...trimDescription(editingData),
         price: Number(editingData.price)
       });
 
@@ -291,11 +316,22 @@ const handleSaveCakeConfig = async () => {
     return;
   }
 
+  if (
+    !optionsHaveAllNames(configForm.flavor) ||
+    !optionsHaveAllNames(configForm.color) ||
+    !optionsHaveAllNames(configForm.messageColor)
+  ) {
+    message.error("Every flavor and color needs a name in BG, EN and RU");
+    return;
+  }
+
   try {
-    await saveCakeConfig(
-      selectedProduct.id,
-      configForm
-    );
+    await saveCakeConfig(selectedProduct.id, {
+      ...configForm,
+      flavor: trimOptions(configForm.flavor),
+      color: trimOptions(configForm.color),
+      messageColor: trimOptions(configForm.messageColor),
+    });
 
     message.success("Cake config saved");
 
@@ -315,36 +351,30 @@ const handleSaveCakeConfig = async () => {
       title: "Name",
       render: (_, record) =>
         editingId === record.id ? (
-          <Input
-            value={editingData.name}
-            onChange={(e) =>
-              setEditingData((prev) => ({
-                ...prev,
-                name: e.target.value,
-              }))
-            }
+          <LocalizedInputs
+            prefix="name"
+            size="small"
+            maxLength={100}
+            value={editingData}
+            onChange={setEditingData}
           />
         ) : (
-          record.name
+          <LocalizedText prefix="name" value={record} />
         ),
     },
     {
       title: "Description",
       render: (_, record) =>
         editingId === record.id ? (
-          <TextArea
-            value={editingData.description}
-            rows={2}
+          <LocalizedInputs
+            prefix="description"
+            multiline
             maxLength={500}
-            onChange={(e) =>
-              setEditingData((prev) => ({
-                ...prev,
-                description: e.target.value,
-              }))
-            }
+            value={editingData}
+            onChange={setEditingData}
           />
         ) : (
-          record.description
+          <LocalizedText prefix="description" value={record} />
         ),
     },
     {
@@ -383,12 +413,12 @@ const handleSaveCakeConfig = async () => {
           >
             {categories.map((cat) => (
               <Select.Option key={cat.id} value={cat.id}>
-                {cat.name}
+                {displayName(cat)}
               </Select.Option>
             ))}
           </Select>
         ) : (
-          record.category?.name ?? "—"
+          displayName(record.category)
         ),
     },
     {
@@ -411,12 +441,12 @@ const handleSaveCakeConfig = async () => {
               .filter((sc) => sc.categoryId === editingData.categoryId)
               .map((sc) => (
                 <Select.Option key={sc.id} value={sc.id}>
-                  {sc.name}
+                  {displayName(sc)}
                 </Select.Option>
             ))}
         </Select>
         ) : (
-          record.subCategory?.name ?? "—"
+          displayName(record.subCategory)
         ),
     },
     {
@@ -435,7 +465,7 @@ const handleSaveCakeConfig = async () => {
                   >
                     <img
                       src={getImageUrl(image.imageUrl)}
-                      alt={record.name}
+                      alt={displayName(record)}
                       style={{
                         width: 80,
                         height: 80,
@@ -549,9 +579,9 @@ const handleSaveCakeConfig = async () => {
               onClick={() => {
                 setEditingId(record.id);
                 setEditingData({
-                  name: record.name,
+                  ...pickName(record),
+                  ...pickDescription(record),
                   price: record.price,
-                  description: record.description ?? "",
                   categoryId: record.categoryId,
                   subCategoryId: record.subCategoryId ?? null,
                 });
@@ -583,10 +613,12 @@ const handleSaveCakeConfig = async () => {
       {/* CREATE */}
       <Row gutter={[8, 8]} wrap style={{ marginBottom: 16 }}>
         <Col xs={24} sm={24} md={12} lg={5}>
-          <Input
+          <LocalizedInputs
+            prefix="name"
             placeholder="Name"
+            maxLength={100}
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={setName}
           />
         </Col>
 
@@ -601,14 +633,13 @@ const handleSaveCakeConfig = async () => {
         </Col>
 
         <Col xs={24} sm={24} md={12} lg={5}>
-          <TextArea
+          <LocalizedInputs
+            prefix="description"
             placeholder="Description"
-            value={description}
+            multiline
             maxLength={500}
-            rows={2}
-            onChange={(e) => setDescription(e.target.value)}
-            showCount
-            style={{ marginBottom: 20 }}
+            value={description}
+            onChange={setDescription}
           />
         </Col>
 
@@ -625,7 +656,7 @@ const handleSaveCakeConfig = async () => {
           >
             {categories.map((c) => (
               <Select.Option key={c.id} value={c.id}>
-                {c.name}
+                {displayName(c)}
               </Select.Option>
             ))}
           </Select>
@@ -644,7 +675,7 @@ const handleSaveCakeConfig = async () => {
               .filter((sc) => sc.categoryId === categoryId)
               .map((sc) => (
                 <Select.Option key={sc.id} value={sc.id}>
-                  {sc.name}
+                  {displayName(sc)}
                 </Select.Option>
             ))}
           </Select>
@@ -675,57 +706,30 @@ const handleSaveCakeConfig = async () => {
       <Modal
         open={cakeConfigOpen}
         confirmLoading={cakeConfigLoading}
-        title={`Cake config: ${selectedProduct?.name}`}
+        title={`Cake config: ${displayName(selectedProduct)}`}
+        width={isMobile ? undefined : 760}
         onCancel={() => setCakeConfigOpen(false)}
         onOk={handleSaveCakeConfig}
       >
-        <div style={{ marginBottom: 16 }}>
-          <Text>Colors</Text>
+        <CakeOptionsEditor
+          title="Colors"
+          withColor
+          options={configForm.color}
+          onChange={(color) => setConfigForm({ ...configForm, color })}
+        />
 
-          <Select
-            mode="tags"
-            style={{ width: "100%" }}
-            value={configForm.color}
-            onChange={(value) =>
-              setConfigForm({
-                ...configForm,
-                color: value,
-              })
-            }
-          />
-        </div>
+        <CakeOptionsEditor
+          title="Flavors"
+          options={configForm.flavor}
+          onChange={(flavor) => setConfigForm({ ...configForm, flavor })}
+        />
 
-        <div style={{ marginBottom: 16 }}>
-          <Text>Flavors</Text>
-
-          <Select
-            mode="tags"
-            style={{ width: "100%" }}
-            value={configForm.flavor}
-            onChange={(value) =>
-              setConfigForm({
-                ...configForm,
-                flavor: value,
-              })
-            }
-          />
-        </div>
-
-        <div style={{ marginBottom: 16 }}>
-          <Text>Message Colors</Text>
-
-          <Select
-            mode="tags"
-            style={{ width: "100%" }}
-            value={configForm.messageColor}
-            onChange={(value) =>
-              setConfigForm({
-                ...configForm,
-                messageColor: value,
-              })
-            }
-          />
-        </div>
+        <CakeOptionsEditor
+          title="Message Colors"
+          withColor
+          options={configForm.messageColor}
+          onChange={(messageColor) => setConfigForm({ ...configForm, messageColor })}
+        />
 
         <div style={{ marginBottom: 16 }}>
           <Text>Small Multiplier</Text>

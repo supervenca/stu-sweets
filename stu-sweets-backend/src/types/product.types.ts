@@ -1,19 +1,5 @@
-export interface CreateProductDto {
-  name: string;
-  description?: string;
-  price: number;
-  categoryId?: number | null;
-  subCategoryId?: number | null;
-  isBestseller?: boolean;
-  isCartRecommendation?: boolean;
-}
+import { z } from "zod";
+import { createProductSchema, updateProductSchema } from "../schemas/product.schema.js";
 
-export interface UpdateProductDto {
-  name?: string;
-  description?: string;
-  price?: number;
-  categoryId?: number | null;
-  subCategoryId?: number | null;
-  isBestseller?: boolean;
-  isCartRecommendation?: boolean;
-}
+export type CreateProductDto = z.infer<typeof createProductSchema>;
+export type UpdateProductDto = z.infer<typeof updateProductSchema>;

@@ -49,11 +49,8 @@ export async function createProduct(data: CreateProductDto) {
   }
   return prisma.product.create({
     data: {
-      name: data.name,
-      description: data.description,
+      ...data,
       price: new Decimal(data.price),
-      categoryId: data.categoryId,
-      subCategoryId: data.subCategoryId
     },
     include: { 
       category: true,
@@ -100,35 +97,11 @@ export async function updateProduct(id: number, data: UpdateProductDto) {
   try {
     const updated = await prisma.product.update({
     where: { id },
+    // схема zod строгая (.strict()) — в data только разрешённые поля; undefined Prisma пропускает
     data: {
-  ...(data.name !== undefined && {
-    name: data.name,
-  }),
-
-  ...(data.description !== undefined && {
-    description: data.description,
-  }),
-
-  ...(data.price !== undefined && {
-    price: new Decimal(data.price),
-  }),
-
-  ...(data.categoryId !== undefined && {
-    categoryId: data.categoryId,
-  }),
-
-  ...(data.subCategoryId !== undefined && {
-    subCategoryId: data.subCategoryId,
-  }),
-
-  ...(data.isBestseller !== undefined && {
-    isBestseller: data.isBestseller,
-  }),
-
-  ...(data.isCartRecommendation !== undefined && {
-    isCartRecommendation: data.isCartRecommendation,
-  }),
-},
+      ...data,
+      ...(data.price !== undefined && { price: new Decimal(data.price) }),
+    },
       include: {
         category: true,
         subCategory: true,

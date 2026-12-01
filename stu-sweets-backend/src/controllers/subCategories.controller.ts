@@ -22,10 +22,10 @@ export const getSubCategories = async (req: Request, res: Response) => {
 
 // CREATE
 export const createSubCategory = async (req: Request, res: Response) => {
-  const { name, categoryId } = createSubCategorySchema.parse(req.body);
+  const data = createSubCategorySchema.parse(req.body);
 
   const category = await prisma.category.findUnique({
-    where: { id: categoryId },
+    where: { id: data.categoryId },
   });
 
   if (!category) {
@@ -34,7 +34,7 @@ export const createSubCategory = async (req: Request, res: Response) => {
 
   try {
     const subCategory = await prisma.subCategory.create({
-      data: { name, categoryId },
+      data,
       include: { category: true },
     });
 

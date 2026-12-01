@@ -6,7 +6,6 @@ import {
   Row,
   Col,
   Table,
-  Input,
   Button,
   Space,
   Popconfirm,
@@ -22,6 +21,9 @@ import {
   useResponsive,
 } from "../shared/responsive";
 import { getApiErrorMessage } from "../shared/utils/apiError";
+import { displayName, emptyName, hasAllNames, pickName, trimName } from "../shared/utils/translations";
+import { LocalizedInputs, LocalizedText } from "../components/LocalizedInputs";
+import type { LocalizedName } from "../types/translations.types";
 
 const { Title, Text } = Typography;
 
@@ -38,21 +40,22 @@ const SubCategoriesPage = () => {
 
   const { categories, fetchCategories } = useCategoriesStore();
 
-  const [name, setName] = useState("");
+  const [name, setName] = useState<LocalizedName>(emptyName());
 
   const [categoryId, setCategoryId] = useState<number | null>(null);
 
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [editingName, setEditingName] = useState("");
+  const [editingName, setEditingName] = useState<LocalizedName>(emptyName());
   const [editingCategoryId, setEditingCategoryId] = useState<number | null>(
     null
   );
 
   const [pendingId, setPendingId] = useState<number | null>(null);
 
-  const isAddDisabled = !name.trim() || categoryId === null;
+  // BG / EN / RU names are all required
+  const isAddDisabled = !hasAllNames(name) || categoryId === null;
   const isSaveDisabled =
-    !editingName.trim() || editingCategoryId === null;
+    !hasAllNames(editingName) || editingCategoryId === null;
 
   const { isMobile, isTablet } = useResponsive();
 
@@ -82,11 +85,11 @@ const SubCategoriesPage = () => {
     message.loading({ content: "Creating...", key });
 
     try {
-      await createSubCategory(name, categoryId!);
+      await createSubCategory(trimName(name), categoryId!);
 
       message.success({ content: "Sub-category created", key });
 
-      setName("");
+      setName(emptyName());
       setCategoryId(null);
     } catch (err) {
       message.error({
@@ -108,14 +111,14 @@ const SubCategoriesPage = () => {
 
     try {
       await updateSubCategory(id, {
-        name: editingName,
+        ...trimName(editingName),
         categoryId: editingCategoryId!,
       });
 
       message.success({ content: "Sub-category updated", key });
 
       setEditingId(null);
-      setEditingName("");
+      setEditingName(emptyName());
       setEditingCategoryId(null);
     } catch (err) {
       message.error({
@@ -152,27 +155,27 @@ const SubCategoriesPage = () => {
     },
     {
       title: "Name",
-      dataIndex: "name",
       onCell: () => ({
         style: tableCellStyle,
       }),
-      render: (text, record) =>
+      render: (_, record) =>
         editingId === record.id ? (
-          <Input
+          <LocalizedInputs
+            prefix="name"
+            size="small"
             value={editingName}
-            onChange={(e) => setEditingName(e.target.value)}
+            onChange={setEditingName}
           />
         ) : (
-          text
+          <LocalizedText prefix="name" value={record} />
         ),
     },
     {
       title: "Category",
-      dataIndex: ["category", "name"],
       onCell: () => ({
         style: tableCellStyle,
       }),
-      render: (text, record) =>
+      render: (_, record) =>
         editingId === record.id ? (
           <Select
             placeholder="Select category"
@@ -182,12 +185,12 @@ const SubCategoriesPage = () => {
           >
             {categories.map((cat) => (
               <Select.Option key={cat.id} value={cat.id}>
-                {cat.name}
+                {displayName(cat)}
               </Select.Option>
             ))}
           </Select>
         ) : (
-          text || "Unassigned"
+          displayName(record.category, "Unassigned")
         ),
     },
     {
@@ -206,7 +209,7 @@ const SubCategoriesPage = () => {
             <Button
               onClick={() => {
                 setEditingId(null);
-                setEditingName("");
+                setEditingName(emptyName());
                 setEditingCategoryId(null);
               }}
             >
@@ -218,7 +221,7 @@ const SubCategoriesPage = () => {
             <Button
               onClick={() => {
                 setEditingId(record.id);
-                setEditingName(record.name);
+                setEditingName(pickName(record));
                 setEditingCategoryId(record.categoryId);
               }}
             >
@@ -241,12 +244,13 @@ const SubCategoriesPage = () => {
         <Title level={3}>Sub-Categories <Text type="secondary">({subCategories.length})</Text></Title>
         
         {/* CREATE */}
-        <Row gutter={[8, 8]} wrap={isMobile} style={{ marginBottom: 16, alignItems: "center" }}>
+        <Row gutter={[8, 8]} wrap={isMobile} style={{ marginBottom: 16, alignItems: "flex-start" }}>
             <Col flex={isMobile ? "100%" : "320px"}>
-                <Input
+                <LocalizedInputs
+                    prefix="name"
                     placeholder="Sub-category name"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={setName}
                 />
             </Col>
             <Col flex={isMobile ? "100%" : "none"}>
@@ -258,7 +262,7 @@ const SubCategoriesPage = () => {
                 >
                     {categories.map((cat) => (
                     <Select.Option key={cat.id} value={cat.id}>
-                        {cat.name}
+                        {displayName(cat)}
                     </Select.Option>
                     ))}
                 </Select>

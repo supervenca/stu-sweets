@@ -57,12 +57,15 @@ export async function createProductViaApi(
   token: string,
   price = 15
 ) {
+  const name = uniqueName("e2e-product");
   const res = await api.post("/internal/products", {
     headers: { Authorization: `Bearer ${token}` },
     data: {
-      name: uniqueName("e2e-product"),
+      nameBg: name,
+      nameEn: name,
+      nameRu: name,
       price,
-      description: "Playwright E2E fixture product",
+      descriptionEn: "Playwright E2E fixture product",
     },
   });
 

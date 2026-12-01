@@ -4,12 +4,13 @@ export interface OrderItemDto {
 
   certificate?: boolean;
 
+  // Options are referenced by their id from the product's CakeConfig lists.
   cakeConfig?: {
     size: "SMALL" | "MEDIUM" | "LARGE";
-    flavor: string;
-    color: string;
+    flavorId: string;
+    colorId: string;
     message?: string;
-    messageColor?: string;
+    messageColorId?: string;
   }
   
 }

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import {
-  getAllOrdersPublicController,
-  getOrderByIdPublicController,
+  getAllOrdersController,
+  getOrderByIdController,
   createOrderController,
   updateOrderController,
   deleteOrderController,
@@ -11,8 +11,8 @@ import { authMiddleware } from "../middlewares/auth.middleware.js";
 const router = Router();
 router.use(authMiddleware);
 
-router.get("/", getAllOrdersPublicController);
-router.get("/:id", getOrderByIdPublicController);
+router.get("/", getAllOrdersController);
+router.get("/:id", getOrderByIdController);
 router.post("/", createOrderController);
 router.put("/:id", updateOrderController);
 router.delete("/:id", deleteOrderController);

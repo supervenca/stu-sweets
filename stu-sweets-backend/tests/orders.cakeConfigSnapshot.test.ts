@@ -2,7 +2,14 @@ import { describe, it, expect, beforeAll } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
 import { loginAsAdmin, bearer } from "./helpers/auth.js";
-import { createCategory, createProduct, createCakeConfigFor, uniqueName } from "./helpers/fixtures.js";
+import {
+  createCategory,
+  createProduct,
+  createCakeConfigFor,
+  uniqueName,
+  flavorOption,
+  colorOption,
+} from "./helpers/fixtures.js";
 
 describe("cake config is snapshotted onto the order at order time", () => {
   let adminToken: string;
@@ -14,8 +21,8 @@ describe("cake config is snapshotted onto the order at order time", () => {
   it("keeps an existing order's cake config/price unchanged after the product's CakeConfig is edited", async () => {
     const category = await createCategory({ requiresCakeOptions: true });
     const product = await createProduct(category.id, 20);
-    const cakeConfig = await createCakeConfigFor(product.id, {
-      flavor: ["Chocolate", "Vanilla"],
+    await createCakeConfigFor(product.id, {
+      flavor: [flavorOption("Chocolate"), flavorOption("Vanilla")],
       mediumMultiplier: 1.5,
     });
 
@@ -30,10 +37,10 @@ describe("cake config is snapshotted onto the order at order time", () => {
             quantity: 1,
             cakeConfig: {
               size: "MEDIUM",
-              flavor: "Chocolate",
-              color: "Red",
+              flavorId: "flavor-chocolate",
+              colorId: "color-red",
               message: "Happy Birthday",
-              messageColor: "Black",
+              messageColorId: "color-black",
             },
           },
         ],
@@ -49,7 +56,7 @@ describe("cake config is snapshotted onto the order at order time", () => {
     const patchRes = await request(app)
       .patch(`/internal/cake-config/${product.id}`)
       .set(bearer(adminToken))
-      .send({ flavor: ["Vanilla"], mediumMultiplier: 3 });
+      .send({ flavor: [flavorOption("Vanilla")], mediumMultiplier: 3 });
 
     expect(patchRes.status).toBe(200);
 
@@ -60,8 +67,10 @@ describe("cake config is snapshotted onto the order at order time", () => {
     expect(getRes.status).toBe(200);
     const item = getRes.body.items[0];
 
-    // Snapshot must be untouched by the later product edit.
-    expect(item.cakeConfig.flavor).toBe("Chocolate");
+    // Snapshot (with all translations) must be untouched by the later product edit.
+    expect(item.cakeConfig.flavor).toEqual(flavorOption("Chocolate"));
+    expect(item.cakeConfig.color).toEqual(colorOption("Red", "#FF0000"));
+    expect(item.cakeConfig.messageColor).toEqual(colorOption("Black", "#000000"));
     expect(item.price).toBeCloseTo(originalItemPrice);
     expect(item.price).not.toBeCloseTo(20 * 3);
   });
@@ -69,7 +78,7 @@ describe("cake config is snapshotted onto the order at order time", () => {
   it("rejects a new order that requests a flavor no longer allowed by the product's current CakeConfig", async () => {
     const category = await createCategory({ requiresCakeOptions: true });
     const product = await createProduct(category.id, 20);
-    await createCakeConfigFor(product.id, { flavor: ["Vanilla"] });
+    await createCakeConfigFor(product.id, { flavor: [flavorOption("Vanilla")] });
 
     const res = await request(app)
       .post("/orders")
@@ -82,8 +91,8 @@ describe("cake config is snapshotted onto the order at order time", () => {
             quantity: 1,
             cakeConfig: {
               size: "SMALL",
-              flavor: "Chocolate",
-              color: "Red",
+              flavorId: "flavor-chocolate",
+              colorId: "color-red",
             },
           },
         ],

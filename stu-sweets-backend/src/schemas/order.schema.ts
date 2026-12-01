@@ -1,12 +1,13 @@
 import { z } from "zod";
 
+// flavorId / colorId / messageColorId — `id` of an option from the product's CakeConfig
 export const cakeConfigSchema = z.object({
   size: z.enum(["SMALL", "MEDIUM", "LARGE"]),
-  flavor: z.string().trim().min(1),
-  color: z.string().trim().min(1),
+  flavorId: z.string().trim().min(1),
+  colorId: z.string().trim().min(1),
   message: z.string().trim().optional(),
-  messageColor: z.string().trim().optional(),
-}).optional();
+  messageColorId: z.string().trim().optional(),
+}).strict().optional();
 
 export const orderItemSchema = z.object({
   productId: z.number().int(),

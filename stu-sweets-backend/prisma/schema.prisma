@@ -16,9 +16,13 @@ model User {
   role      UserRole @default(ADMIN)
 }
 
+// Translatable text is stored as one column per storefront language (BG/EN/RU),
+// see ARCHITECTURE.md → "Translations (BG/EN/RU)".
 model Category {
   id                    Int           @id @default(autoincrement())
-  name                  String        @unique
+  nameBg                String        @unique
+  nameEn                String        @unique
+  nameRu                String        @unique
 
   requiresPickupSlot    Boolean       @default(false)
   requiresCakeOptions   Boolean       @default(false)
@@ -29,7 +33,9 @@ model Category {
 
 model SubCategory {
   id         Int       @id @default(autoincrement())
-  name       String
+  nameBg     String
+  nameEn     String
+  nameRu     String
   categoryId Int
   products   Product[]
   category   Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
@@ -37,8 +43,12 @@ model SubCategory {
 
 model Product {
   id                   Int          @id @default(autoincrement())
-  name                 String
-  description          String?
+  nameBg               String
+  nameEn               String
+  nameRu               String
+  descriptionBg        String?
+  descriptionEn        String?
+  descriptionRu        String?
   price                Decimal      @db.Decimal(10, 2)
   createdAt            DateTime     @default(now())
   categoryId           Int?
@@ -87,20 +97,24 @@ model OrderItemCakeConfig {
   orderItemId Int       @unique
   orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
   size          CakeSize?
-  flavor        String?
-  color         String?
+  // Snapshots of the option chosen at order time (CakeFlavorOption / CakeColorOption,
+  // see src/types/cakeConfig.types.ts) — later edits to the product's CakeConfig don't change them.
+  flavor        Json?
+  color         Json?
   message       String?
-  messageColor  String?
+  messageColor  Json?
 }
 
 model CakeConfig {
   id          Int     @id @default(autoincrement())
   productId   Int     @unique
 
-  flavor              String[]
-  color               String[]
+  // Lists of translated options: CakeFlavorOption[] / CakeColorOption[]
+  // (see src/types/cakeConfig.types.ts). Orders reference options by their `id`.
+  flavor              Json
+  color               Json
   message             String?
-  messageColor        String[]
+  messageColor        Json
 
   smallMultiplier  Float?
   mediumMultiplier Float?
@@ -111,6 +125,8 @@ model CakeConfig {
 
 model Order {
   id            Int         @id @default(autoincrement())
+  // Unguessable id for the public GET /orders/:token endpoint (the sequential `id` is admin-only).
+  publicToken   String      @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   status        OrderStatus @default(PENDING)
   total         Decimal     @db.Decimal(10, 2)
   createdAt     DateTime    @default(now())

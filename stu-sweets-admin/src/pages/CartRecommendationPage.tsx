@@ -5,6 +5,7 @@ import { useProductsStore } from "../stores/products.store";
 import type { Product } from "../stores/products.store";
 import { TABLE_CONFIG, tableCellStyle, useResponsive } from "../shared/responsive";
 import { getApiErrorMessage } from "../shared/utils/apiError";
+import { displayName } from "../shared/utils/translations";
 
 const { Title, Text } = Typography;
 
@@ -48,7 +49,7 @@ const CartRecommendationPage = () => {
   const columns: ColumnsType<Product> = [
     {
       title: "Name",
-      dataIndex: "name",
+      render: (_, record) => displayName(record),
       onCell: () => ({
         style: tableCellStyle,
       })
@@ -60,7 +61,7 @@ const CartRecommendationPage = () => {
     },
     {
       title: "Category",
-      render: (_, record) => record.category?.name,
+      render: (_, record) => displayName(record.category),
     },
     {
       title: "Status",
@@ -94,7 +95,7 @@ const CartRecommendationPage = () => {
             onChange={(value) => setSelectedId(value)}
             options={availableProducts.map((p) => ({
                 value: p.id,
-                label: `${p.name} - €${p.price}`,
+                label: `${displayName(p)} - €${p.price}`,
             }))}
             />
         </Col>

@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { localizedNameShape } from "./translations.schema.js";
 
 export const createCategorySchema = z
   .object({
-    name: z.string().trim().min(1),
+    ...localizedNameShape(100),
     requiresPickupSlot: z.boolean().optional(),
     requiresCakeOptions: z.boolean().optional(),
   })
@@ -10,8 +11,9 @@ export const createCategorySchema = z
 
 export const updateCategorySchema = z
   .object({
-    name: z.string().trim().min(1).optional(),
-    requiresPickupSlot: z.boolean().optional(),
-    requiresCakeOptions: z.boolean().optional(),
+    ...localizedNameShape(100),
+    requiresPickupSlot: z.boolean(),
+    requiresCakeOptions: z.boolean(),
   })
+  .partial()
   .strict();

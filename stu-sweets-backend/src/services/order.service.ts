@@ -1,5 +1,6 @@
 import prisma from "../prisma/client.js";
-import { Product, CakeConfig } from "@prisma/client";
+import { Prisma, Product, CakeConfig } from "@prisma/client";
+import type { CakeColorOption, CakeFlavorOption } from "../types/cakeConfig.types.js";
 import { broadcastNewOrder, broadcastOrderUpdated, broadcastOrderDeleted } from "../ws/wsBroadcast.js";
 import { CreateOrderDto, UpdateOrderDto, OrderItemDto } from "../types/order.types.js";
 import { HttpError } from "../utils/httpError.js";
@@ -48,11 +49,71 @@ export async function getOrderById(id: number) {
   });
 }
 
-function calculateOrderItemPrice(
-  product: Product & {
-    category: { requiresCakeOptions: boolean } | null;
-    cakeConfig: CakeConfig | null;
+// What the customer-facing API returns for an order: no internal links
+// (clientId, pickupSlotId, invoices) — only what the customer needs to see.
+const publicOrderSelect = {
+  id: true,
+  publicToken: true,
+  status: true,
+  total: true,
+  createdAt: true,
+  comment: true,
+  customerName: true,
+  customerEmail: true,
+  customerPhone: true,
+  pickupSlot: { select: { date: true } },
+  items: {
+    select: {
+      id: true,
+      productId: true,
+      price: true,
+      quantity: true,
+      certificate: true,
+      cakeConfig: {
+        select: {
+          size: true,
+          flavor: true,
+          color: true,
+          message: true,
+          messageColor: true,
+        },
+      },
+      product: {
+        select: {
+          id: true,
+          nameBg: true,
+          nameEn: true,
+          nameRu: true,
+          images: {
+            orderBy: { sortOrder: "asc" },
+            take: 1,
+            select: { imageUrl: true },
+          },
+        },
+      },
+    },
   },
+} satisfies Prisma.OrderSelect;
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function getOrderByPublicToken(token: string) {
+  // publicToken is a uuid column — a malformed value would make Postgres throw.
+  if (!UUID_RE.test(token)) return null;
+
+  return prisma.order.findUnique({
+    where: { publicToken: token },
+    select: publicOrderSelect,
+  });
+}
+
+type ProductWithCakeConfig = Product & {
+  category: { requiresCakeOptions: boolean } | null;
+  cakeConfig: CakeConfig | null;
+};
+
+function calculateOrderItemPrice(
+  product: ProductWithCakeConfig,
   item: OrderItemDto
 ) {
   let price = Number(product.price);
@@ -78,76 +139,76 @@ function calculateOrderItemPrice(
   return price;
 }
 
-function validateOrderItemCakeConfig(product: Product & {
-    category: { requiresCakeOptions: boolean } | null;
-    cakeConfig: CakeConfig | null;
-  },item: OrderItemDto) {
-  if (product.category?.requiresCakeOptions) {
+// CakeConfig option lists are JSON columns (see cakeConfig.types.ts).
+function optionsOf<T>(value: Prisma.JsonValue | undefined): T[] {
+  return Array.isArray(value) ? (value as unknown as T[]) : [];
+}
+
+// Проверяет выбранные опции торта и возвращает их снимки (snapshot) для заказа.
+// Витрина присылает id опций; в заказ сохраняется сама опция со всеми переводами,
+// чтобы последующие правки CakeConfig товара не меняли уже оформленный заказ.
+function resolveOrderItemCakeConfig(
+  product: ProductWithCakeConfig,
+  item: OrderItemDto
+) {
+  if (!product.category?.requiresCakeOptions) {
+    if (item.cakeConfig) {
+      throw new HttpError(
+        400,
+        `Product ${product.id} does not support cake options`
+      );
+    }
+    return null;
+  }
+
   if (!item.cakeConfig) {
     throw new HttpError(
       400,
-      `Cake configuration is required for product ${product.name}`
+      `Cake configuration is required for product ${product.id}`
     );
   }
 
-  const { size, flavor, color } = item.cakeConfig;
+  const { size, flavorId, colorId, message, messageColorId } = item.cakeConfig;
+  const config = product.cakeConfig;
 
-  if (!size) {
-    throw new HttpError(400, "Cake size is required");
-  }
-
+  const flavor = optionsOf<CakeFlavorOption>(config?.flavor).find((o) => o.id === flavorId);
   if (!flavor) {
-    throw new HttpError(400, "Cake flavor is required");
+    throw new HttpError(400, `Invalid flavor: ${flavorId}`);
   }
 
-  if (item.cakeConfig.flavor) {
-
-  const allowed = product.cakeConfig?.flavor ?? [];
-
-  if (!allowed.includes(item.cakeConfig.flavor)) {
-    throw new HttpError(
-      400,
-      `Invalid flavor: ${item.cakeConfig.flavor}`
-    );
-  }
-}
-
+  const color = optionsOf<CakeColorOption>(config?.color).find((o) => o.id === colorId);
   if (!color) {
-    throw new HttpError(400, "Cake color is required");
+    throw new HttpError(400, `Invalid color: ${colorId}`);
   }
-
-  if (item.cakeConfig.color) {
-  const allowed = product.cakeConfig?.color ?? [];
-
-  if (!allowed.includes(item.cakeConfig.color)) {
-    throw new HttpError(
-      400,
-      `Invalid color: ${item.cakeConfig.color}`
-    );
-  }
-}
 
   // если нет текста, то цвет текста не нужен
-  if (!item.cakeConfig.message || !item.cakeConfig.message.trim()) {
-    item.cakeConfig.messageColor = undefined;
-  } else {
+  const trimmedMessage = message?.trim();
+  let messageColor: CakeColorOption | null = null;
+
+  if (trimmedMessage) {
     // если есть текст, то цвет текста обязателен и должен быть из списка разрешённых
-    if (!item.cakeConfig.messageColor) {
+    if (!messageColorId) {
       throw new HttpError(
         400,
         "Message color is required when message is provided"
       );
     }
 
-    const allowedMessageColors = product.cakeConfig?.messageColor ?? [];
-    if (!allowedMessageColors.includes(item.cakeConfig.messageColor)) {
-      throw new HttpError(
-        400,
-        `Invalid message color: ${item.cakeConfig.messageColor}`
-      );
+    messageColor =
+      optionsOf<CakeColorOption>(config?.messageColor).find((o) => o.id === messageColorId) ?? null;
+
+    if (!messageColor) {
+      throw new HttpError(400, `Invalid message color: ${messageColorId}`);
     }
   }
-}
+
+  return {
+    size,
+    flavor,
+    color,
+    message: trimmedMessage || null,
+    messageColor: messageColor ?? Prisma.DbNull,
+  };
 }
 
 export async function createOrder(data: CreateOrderDto) {
@@ -176,7 +237,7 @@ export async function createOrder(data: CreateOrderDto) {
       if (!product) {
         throw new HttpError(404, `Product ${item.productId} not found`);
       }
-      validateOrderItemCakeConfig(product, item);
+      const cakeConfig = resolveOrderItemCakeConfig(product, item);
       const finalPrice = calculateOrderItemPrice(product, item);
 
       return {
@@ -185,17 +246,7 @@ export async function createOrder(data: CreateOrderDto) {
         price: finalPrice,
         certificate: item.certificate ?? false,
 
-        cakeConfig: item.cakeConfig
-          ? {
-              create: {
-                size: item.cakeConfig.size ?? null,
-                flavor: item.cakeConfig.flavor ?? null,
-                color: item.cakeConfig.color ?? null,
-                message: item.cakeConfig.message ?? null,
-                messageColor: item.cakeConfig.messageColor ?? null,
-              },
-            }
-          : undefined,
+        cakeConfig: cakeConfig ? { create: cakeConfig } : undefined,
       };
     });
 
@@ -295,15 +346,7 @@ export async function createOrder(data: CreateOrderDto) {
           create: itemsData,
         },
       },
-      include: {
-        pickupSlot: true,
-        items: {
-          include: {
-            product: true,
-            cakeConfig: true,
-          },
-        },
-      },
+      select: publicOrderSelect,
     });
 
     //console.log("order created, sending WS event", order.id);

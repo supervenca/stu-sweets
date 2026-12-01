@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { localizedDescriptionShape, localizedNameShape } from "./translations.schema.js";
 
 // Схема для создания продукта
 export const createProductSchema = z.object({
-  name: z.string().min(1).max(100),
-  description: z.string().max(500).optional(),
+  ...localizedNameShape(100),
+  ...localizedDescriptionShape(500),
   price: z.number().positive(),
   categoryId: z.coerce.number().int().positive().optional().nullable(),
   subCategoryId: z.coerce.number().int().positive().optional().nullable()
@@ -11,11 +12,11 @@ export const createProductSchema = z.object({
 
 // Схема для обновления продукта
 export const updateProductSchema = z.object({
-  name: z.string().min(1).max(100).optional(),
-  description: z.string().max(500).optional(),
-  price: z.number().positive().optional(),
-  categoryId: z.coerce.number().int().positive().optional().nullable(),
-  subCategoryId: z.coerce.number().int().positive().optional().nullable(),
-  isBestseller: z.boolean().optional(),
-  isCartRecommendation: z.boolean().optional()
-}).strict();
+  ...localizedNameShape(100),
+  ...localizedDescriptionShape(500),
+  price: z.number().positive(),
+  categoryId: z.coerce.number().int().positive().nullable(),
+  subCategoryId: z.coerce.number().int().positive().nullable(),
+  isBestseller: z.boolean(),
+  isCartRecommendation: z.boolean()
+}).partial().strict();
