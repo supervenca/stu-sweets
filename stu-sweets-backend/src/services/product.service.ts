@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import prisma from "../prisma/client.js";
 import { CreateProductDto, UpdateProductDto } from "../types/product.types.js";
 import { HttpError } from "../utils/httpError.js";
@@ -5,25 +6,42 @@ import { Decimal } from "@prisma/client/runtime/library.js";
 import { diskStorage } from "./file.storage.js";
 import { uploadFile } from "./file.service.js";
 
+const productInclude = {
+  category: true,
+  subCategory: true,
+  images: { orderBy: { sortOrder: "asc" } },
+} satisfies Prisma.ProductInclude;
+
+// Storefront: only products that are on sale (not archived).
 export async function getAllProducts() {
   return prisma.product.findMany({
-  include: {
-    category: true,
-    subCategory: true,
-    images: { orderBy: { sortOrder: "asc" } }
-  }
+    where: { archivedAt: null },
+    include: productInclude,
   });
 }
 
 export async function getProductById(id: number) {
+  return prisma.product.findFirst({
+    where: { id, archivedAt: null },
+    include: productInclude,
+  });
+}
+
+// Admin: active products by default, or only the archived ones.
+export async function getAllProductsInternal(archived: boolean) {
+  return prisma.product.findMany({
+    where: { archivedAt: archived ? { not: null } : null },
+    include: productInclude,
+    orderBy: archived ? { archivedAt: "desc" } : { id: "asc" },
+  });
+}
+
+// Admin: any product, archived included.
+export async function getProductByIdInternal(id: number) {
   return prisma.product.findUnique({
     where: { id },
-    include: {
-      category: true,
-      subCategory: true,
-      images: { orderBy: { sortOrder: "asc" } }
-    }
-   });
+    include: productInclude,
+  });
 }
 
 export async function createProduct(data: CreateProductDto) {
@@ -102,11 +120,7 @@ export async function updateProduct(id: number, data: UpdateProductDto) {
       ...data,
       ...(data.price !== undefined && { price: new Decimal(data.price) }),
     },
-      include: {
-        category: true,
-        subCategory: true,
-        images: { orderBy: { sortOrder: "asc" } },
-      },
+      include: productInclude,
     });
 
     // категория сменилась на не поддерживающую cake-опции (или снята) — конфиг больше не актуален
@@ -123,7 +137,15 @@ export async function updateProduct(id: number, data: UpdateProductDto) {
   }
 }
 
+// Only a product that was never ordered can be deleted — order items keep just
+// the price, so past orders and invoices read the name/images from the product.
+// To take an ordered product off the storefront, archive it instead.
 export async function deleteProduct(id: number) {
+  const product = await prisma.product.findUnique({ where: { id } });
+  if (!product) {
+    throw new HttpError(404, "Product not found");
+  }
+
   const orderItemsCount = await prisma.orderItem.count({
     where: { productId: id },
   });
@@ -131,14 +153,55 @@ export async function deleteProduct(id: number) {
   if (orderItemsCount > 0) {
     throw new HttpError(
       409,
-      "Cannot delete product: it has already been ordered"
+      "Cannot delete product: it has already been ordered. Archive it instead to remove it from the storefront"
     );
   }
 
+  const images = await prisma.productImage.findMany({ where: { productId: id } });
+
   try {
-    return await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       await tx.cakeConfig.deleteMany({ where: { productId: id } });
-      return tx.product.delete({ where: { id } });
+      await tx.product.delete({ where: { id } });
+    });
+  } catch (e: any) {
+    if (e.code === "P2025") {
+      throw new HttpError(404, "Product not found");
+    }
+    throw e;
+  }
+
+  // image rows go with the product (onDelete: Cascade); remove the files too
+  await Promise.all(images.map((img) => diskStorage.delete(img.imageUrl)));
+}
+
+// Hides the product from the storefront (and bestsellers/recommendations)
+// while keeping it for existing orders. Works for any product, ordered or not.
+export async function archiveProduct(id: number) {
+  try {
+    return await prisma.product.update({
+      where: { id },
+      data: {
+        archivedAt: new Date(),
+        isBestseller: false,
+        isCartRecommendation: false,
+      },
+      include: productInclude,
+    });
+  } catch (e: any) {
+    if (e.code === "P2025") {
+      throw new HttpError(404, "Product not found");
+    }
+    throw e;
+  }
+}
+
+export async function restoreProduct(id: number) {
+  try {
+    return await prisma.product.update({
+      where: { id },
+      data: { archivedAt: null },
+      include: productInclude,
     });
   } catch (e: any) {
     if (e.code === "P2025") {
@@ -181,7 +244,7 @@ export async function addProductImages(
     });
   }
 
-  return getProductById(productId);
+  return getProductByIdInternal(productId);
 }
 
 export async function deleteProductImage(
@@ -214,7 +277,7 @@ export async function deleteProductImage(
     )
   );
 
-  return getProductById(productId);
+  return getProductByIdInternal(productId);
 }
 
 export async function moveProductImageUp(
@@ -244,7 +307,7 @@ export async function moveProductImageUp(
     ]);
   }
 
-  return getProductById(productId);
+  return getProductByIdInternal(productId);
 }
 
 export async function moveProductImageDown(
@@ -274,5 +337,5 @@ export async function moveProductImageDown(
     ]);
   }
 
-  return getProductById(productId);
+  return getProductByIdInternal(productId);
 }

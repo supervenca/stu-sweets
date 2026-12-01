@@ -2,6 +2,10 @@ import type { Request, Response } from "express";
 import {
   getAllProducts,
   getProductById,
+  getAllProductsInternal,
+  getProductByIdInternal,
+  restoreProduct,
+  archiveProduct,
   createProduct,
   updateProduct,
   deleteProduct,
@@ -46,6 +50,29 @@ export async function getProductByIdPublicController(
 
 // ADMIN CRUD
 
+// GET /internal/products — active products; ?archived=true — archived ones only
+export async function getAllProductsInternalController(
+  req: Request,
+  res: Response
+) {
+  const products = await getAllProductsInternal(req.query.archived === "true");
+  return res.json(products);
+}
+
+export async function getProductByIdInternalController(
+  req: Request,
+  res: Response
+) {
+  const id = parseId(req.params.id, "product id");
+
+  const product = await getProductByIdInternal(id);
+  if (!product) {
+    throw new HttpError(404, "Product not found");
+  }
+
+  return res.json(product);
+}
+
 export async function createProductController(
   req: Request,
   res: Response
@@ -83,6 +110,28 @@ export async function deleteProductController(
   await deleteProduct(id);
 
   return res.json({ success: true });
+}
+
+export async function archiveProductController(
+  req: Request,
+  res: Response
+) {
+  const id = parseId(req.params.id, "product id");
+
+  const product = await archiveProduct(id);
+
+  return res.json(product);
+}
+
+export async function restoreProductController(
+  req: Request,
+  res: Response
+) {
+  const id = parseId(req.params.id, "product id");
+
+  const product = await restoreProduct(id);
+
+  return res.json(product);
 }
 
 // IMAGE HANDLING

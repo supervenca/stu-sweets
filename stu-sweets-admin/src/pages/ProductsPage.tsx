@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Row, Col, Table, Button, Space, Select, Popconfirm, Typography, InputNumber, message, Modal } from "antd";
+import { Row, Col, Table, Button, Space, Select, Popconfirm, Typography, InputNumber, message, Modal, Segmented } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { Upload } from "antd";
 
@@ -68,7 +68,14 @@ const ProductsPage = () => {
     createProduct,
     updateProduct,
     deleteProduct,
+    archivedProducts,
+    archivedLoading,
+    fetchArchivedProducts,
+    restoreProduct,
+    archiveProduct,
   } = useProductsStore();
+
+  const [view, setView] = useState<"active" | "archived">("active");
 
   const { categories, fetchCategories } = useCategoriesStore();
   const { subCategories, fetchSubCategories } = useSubCategoriesStore();
@@ -113,6 +120,12 @@ const ProductsPage = () => {
     fetchCategories();
     fetchSubCategories();
   }, [fetchProducts, fetchCategories, fetchSubCategories]);
+
+  useEffect(() => {
+    if (view === "archived") {
+      fetchArchivedProducts();
+    }
+  }, [view, fetchArchivedProducts]);
 
   useEffect(() => {
     if (error) {
@@ -209,8 +222,44 @@ const ProductsPage = () => {
       await deleteProduct(id);
       message.success({ content: "Deleted", key });
     } catch (err) {
+      // an ordered product can't be deleted — the backend message suggests archiving it
       message.error({
         content: getApiErrorMessage(err, "Failed to delete product"),
+        key,
+        duration: 6,
+      });
+    }
+  };
+
+  // ARCHIVE
+  const handleArchive = async (id: number) => {
+    const key = "archive-product";
+
+    message.loading({ content: "Archiving...", key });
+
+    try {
+      await archiveProduct(id);
+      message.success({ content: "Archived — hidden from the site (see Archived)", key });
+    } catch (err) {
+      message.error({
+        content: getApiErrorMessage(err, "Failed to archive product"),
+        key,
+      });
+    }
+  };
+
+  // RESTORE (archived view)
+  const handleRestore = async (id: number) => {
+    const key = "restore-product";
+
+    message.loading({ content: "Restoring...", key });
+
+    try {
+      await restoreProduct(id);
+      message.success({ content: "Restored — the product is back on the site", key });
+    } catch (err) {
+      message.error({
+        content: getApiErrorMessage(err, "Failed to restore product"),
         key,
       });
     }
@@ -591,6 +640,14 @@ const handleSaveCakeConfig = async () => {
             </Button>
 
             <Popconfirm
+              title="Archive product?"
+              description="It will be hidden from the site but kept in existing orders. You can restore it later."
+              onConfirm={() => handleArchive(record.id)}
+            >
+              <Button>Archive</Button>
+            </Popconfirm>
+
+            <Popconfirm
               title="Delete product?"
               onConfirm={() => handleDelete(record.id)}
             >
@@ -603,13 +660,83 @@ const handleSaveCakeConfig = async () => {
     },
   ];
 
+  // Archived products: read-only, the only action is restoring them to the site
+  const archivedColumns: ColumnsType<Product> = [
+    { title: "ID", dataIndex: "id" },
+    {
+      title: "Name",
+      render: (_, record) => <LocalizedText prefix="name" value={record} />,
+    },
+    {
+      title: "Image",
+      render: (_, record) =>
+        record.images?.[0] ? (
+          <img
+            src={getImageUrl(record.images[0].imageUrl)}
+            alt={displayName(record)}
+            style={{ width: 60, height: 60, objectFit: "cover", borderRadius: 8 }}
+          />
+        ) : (
+          <Text type="secondary">No images</Text>
+        ),
+    },
+    { title: "Price (€)", dataIndex: "price" },
+    {
+      title: "Category",
+      render: (_, record) => displayName(record.category),
+    },
+    {
+      title: "Archived",
+      render: (_, record) =>
+        record.archivedAt ? new Date(record.archivedAt).toLocaleDateString() : "—",
+    },
+    {
+      title: "Actions",
+      render: (_, record) => (
+        <Popconfirm
+          title="Restore product?"
+          description="It will be visible on the site again."
+          onConfirm={() => handleRestore(record.id)}
+        >
+          <Button>Restore</Button>
+        </Popconfirm>
+      ),
+    },
+  ];
+
+  const isArchivedView = view === "archived";
 
   return (
     <div style={{ padding: 20 }}>
       <Title level={3}>
-        Products <Text type="secondary">({products.length})</Text>
+        Products{" "}
+        <Text type="secondary">
+          ({isArchivedView ? archivedProducts.length : products.length})
+        </Text>
       </Title>
 
+      <Segmented
+        style={{ marginBottom: 16 }}
+        value={view}
+        onChange={(v) => setView(v as "active" | "archived")}
+        options={[
+          { label: "Active", value: "active" },
+          { label: "Archived", value: "archived" },
+        ]}
+      />
+
+      {isArchivedView ? (
+        <Table
+          rowKey="id"
+          dataSource={archivedProducts}
+          columns={archivedColumns}
+          loading={archivedLoading}
+          scroll={isMobile ? { x: 700 } : undefined}
+          size={tableConfig.size}
+          pagination={{ pageSize: tableConfig.pageSize }}
+        />
+      ) : (
+      <>
       {/* CREATE */}
       <Row gutter={[8, 8]} wrap style={{ marginBottom: 16 }}>
         <Col xs={24} sm={24} md={12} lg={5}>
@@ -702,6 +829,8 @@ const handleSaveCakeConfig = async () => {
         size={tableConfig.size}
         pagination={{ pageSize: tableConfig.pageSize }}
       />
+      </>
+      )}
 
       <Modal
         open={cakeConfigOpen}

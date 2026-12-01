@@ -55,6 +55,9 @@ model Product {
   isBestseller         Boolean      @default(false)
   isCartRecommendation Boolean      @default(false)
   subCategoryId        Int?
+  // Set instead of deleting a product that already appears in orders:
+  // hidden from the storefront, kept for order history/invoices.
+  archivedAt           DateTime?
 
   orderItems           OrderItem[]
   images               ProductImage[]

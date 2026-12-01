@@ -237,6 +237,9 @@ export async function createOrder(data: CreateOrderDto) {
       if (!product) {
         throw new HttpError(404, `Product ${item.productId} not found`);
       }
+      if (product.archivedAt) {
+        throw new HttpError(400, `Product ${item.productId} is no longer available`);
+      }
       const cakeConfig = resolveOrderItemCakeConfig(product, item);
       const finalPrice = calculateOrderItemPrice(product, item);
 

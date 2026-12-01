@@ -24,6 +24,8 @@ export type Product = LocalizedName & LocalizedDescription & {
   };
   isBestseller?: boolean;
   isCartRecommendation?: boolean;
+  // set when the product was "deleted" but already appears in orders
+  archivedAt?: string | null;
 };
 
 type CreateProductDto = LocalizedName & LocalizedDescription & {
@@ -35,14 +37,22 @@ type CreateProductDto = LocalizedName & LocalizedDescription & {
   };
 
 type ProductsState = {
+  // active products only — archived ones are kept separately
   products: Product[];
   loading: boolean;
   error: string | null;
 
+  archivedProducts: Product[];
+  archivedLoading: boolean;
+
   fetchProducts: () => Promise<void>;
+  fetchArchivedProducts: () => Promise<void>;
   createProduct: (data: CreateProductDto) => Promise<void>;
   updateProduct: (id: number, data: CreateProductDto) => Promise<void>;
   deleteProduct: (id: number) => Promise<void>;
+  // hides the product from the storefront (the only way for an ordered product)
+  archiveProduct: (id: number) => Promise<void>;
+  restoreProduct: (id: number) => Promise<void>;
   toggleBestseller: (id: number, value: boolean) => Promise<void>;
   toggleRecommendation: (id: number, value: boolean) => Promise<void>;
 };
@@ -52,6 +62,9 @@ export const useProductsStore = create<ProductsState>((set) => ({
   loading: false,
   error: null,
 
+  archivedProducts: [],
+  archivedLoading: false,
+
   fetchProducts: async () => {
     set({ loading: true, error: null });
     try {
@@ -59,6 +72,16 @@ export const useProductsStore = create<ProductsState>((set) => ({
       set({ products: res.data, loading: false });
     } catch {
       set({ error: "Failed to load products", loading: false });
+    }
+  },
+
+  fetchArchivedProducts: async () => {
+    set({ archivedLoading: true, error: null });
+    try {
+      const res = await api.get("/internal/products", { params: { archived: true } });
+      set({ archivedProducts: res.data, archivedLoading: false });
+    } catch {
+      set({ error: "Failed to load archived products", archivedLoading: false });
     }
   },
 
@@ -132,6 +155,35 @@ export const useProductsStore = create<ProductsState>((set) => ({
       }));
     } catch (err) {
       throw new Error(getApiErrorMessage(err, "Failed to delete product"));
+    }
+  },
+
+  archiveProduct: async (id) => {
+    try {
+      const res = await api.post(`/internal/products/${id}/archive`);
+      set((state) => ({
+        products: state.products.filter((p) => p.id !== id),
+        archivedProducts: [
+          res.data,
+          ...state.archivedProducts.filter((p) => p.id !== id),
+        ],
+      }));
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, "Failed to archive product"));
+    }
+  },
+
+  restoreProduct: async (id) => {
+    try {
+      const res = await api.post(`/internal/products/${id}/restore`);
+      set((state) => ({
+        archivedProducts: state.archivedProducts.filter((p) => p.id !== id),
+        products: [...state.products.filter((p) => p.id !== id), res.data].sort(
+          (a, b) => a.id - b.id
+        ),
+      }));
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, "Failed to restore product"));
     }
   },
 }));
