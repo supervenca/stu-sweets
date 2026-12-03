@@ -4,6 +4,7 @@ import type { CakeColorOption, CakeFlavorOption } from "../types/cakeConfig.type
 import { broadcastNewOrder, broadcastOrderUpdated, broadcastOrderDeleted } from "../ws/wsBroadcast.js";
 import { CreateOrderDto, UpdateOrderDto, OrderItemDto } from "../types/order.types.js";
 import { HttpError } from "../utils/httpError.js";
+import { cakeSizePrice } from "../utils/cakeSize.js";
 import { validatePickupDate } from "./pickup.service.js";
 
 export async function getAllOrders() {
@@ -112,28 +113,25 @@ type ProductWithCakeConfig = Product & {
   cakeConfig: CakeConfig | null;
 };
 
+// Cakes are priced per size from the product's CakeConfig (the product's own
+// price is only the catalog "from" price); everything else uses the product price.
 function calculateOrderItemPrice(
   product: ProductWithCakeConfig,
   item: OrderItemDto
 ) {
-  let price = Number(product.price);
+  if (!product.category?.requiresCakeOptions || !item.cakeConfig) {
+    return Number(product.price);
+  }
 
-  // cake multiplier
-  if (product.category?.requiresCakeOptions && item.cakeConfig?.size) {
-    const config = product.cakeConfig;
+  const price = product.cakeConfig
+    ? cakeSizePrice(product.cakeConfig, item.cakeConfig.size)
+    : null;
 
-    let multiplier = 1;
-
-    switch (item.cakeConfig.size) {
-      case "MEDIUM":
-        multiplier = config?.mediumMultiplier ?? 1;
-        break;
-      case "LARGE":
-        multiplier = config?.largeMultiplier ?? 1;
-        break;
-    }
-
-    price *= multiplier;
+  if (price == null) {
+    throw new HttpError(
+      400,
+      `Size ${item.cakeConfig.size} is not available for product ${product.id}`
+    );
   }
 
   return price;
@@ -170,6 +168,10 @@ function resolveOrderItemCakeConfig(
 
   const { size, flavorId, colorId, message, messageColorId } = item.cakeConfig;
   const config = product.cakeConfig;
+
+  if (!config) {
+    throw new HttpError(400, `Product ${product.id} has no cake options configured`);
+  }
 
   const flavor = optionsOf<CakeFlavorOption>(config?.flavor).find((o) => o.id === flavorId);
   if (!flavor) {

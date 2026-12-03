@@ -12,6 +12,13 @@ const productInclude = {
   images: { orderBy: { sortOrder: "asc" } },
 } satisfies Prisma.ProductInclude;
 
+// Admin also needs to know whether a cake already has sizes configured
+// (its price is then derived from them and read-only).
+const productInternalInclude = {
+  ...productInclude,
+  cakeConfig: { select: { id: true } },
+} satisfies Prisma.ProductInclude;
+
 // Storefront: only products that are on sale (not archived).
 export async function getAllProducts() {
   return prisma.product.findMany({
@@ -31,7 +38,7 @@ export async function getProductById(id: number) {
 export async function getAllProductsInternal(archived: boolean) {
   return prisma.product.findMany({
     where: { archivedAt: archived ? { not: null } : null },
-    include: productInclude,
+    include: productInternalInclude,
     orderBy: archived ? { archivedAt: "desc" } : { id: "asc" },
   });
 }
@@ -40,7 +47,7 @@ export async function getAllProductsInternal(archived: boolean) {
 export async function getProductByIdInternal(id: number) {
   return prisma.product.findUnique({
     where: { id },
-    include: productInclude,
+    include: productInternalInclude,
   });
 }
 
@@ -112,21 +119,45 @@ export async function updateProduct(id: number, data: UpdateProductDto) {
     }
   }
 
-  try {
-    const updated = await prisma.product.update({
-    where: { id },
-    // схема zod строгая (.strict()) — в data только разрешённые поля; undefined Prisma пропускает
-    data: {
-      ...data,
-      ...(data.price !== undefined && { price: new Decimal(data.price) }),
-    },
-      include: productInclude,
+  if (data.price !== undefined) {
+    const current = await prisma.product.findUnique({
+      where: { id },
+      include: { cakeConfig: { select: { id: true } }, category: true },
     });
-
-    // категория сменилась на не поддерживающую cake-опции (или снята) — конфиг больше не актуален
-    if (data.categoryId !== undefined && !newCategory?.requiresCakeOptions) {
-      await prisma.cakeConfig.deleteMany({ where: { productId: id } });
+    if (!current) {
+      throw new HttpError(404, "Product not found");
     }
+    // A configured cake stays configured unless this PATCH moves it to a
+    // category without cake options (its config is then deleted below).
+    const staysConfiguredCake =
+      !!current.cakeConfig &&
+      (data.categoryId === undefined || !!newCategory?.requiresCakeOptions);
+    if (staysConfiguredCake && Number(current.price) !== data.price) {
+      throw new HttpError(
+        400,
+        "This cake's price comes from its size prices — change them in the cake configuration"
+      );
+    }
+  }
+
+  try {
+    const updated = await prisma.$transaction(async (tx) => {
+      // категория сменилась на не поддерживающую cake-опции (или снята) — конфиг больше не актуален;
+      // удаляем до update, чтобы в ответе уже не было cakeConfig
+      if (data.categoryId !== undefined && !newCategory?.requiresCakeOptions) {
+        await tx.cakeConfig.deleteMany({ where: { productId: id } });
+      }
+
+      return tx.product.update({
+        where: { id },
+        // схема zod строгая (.strict()) — в data только разрешённые поля; undefined Prisma пропускает
+        data: {
+          ...data,
+          ...(data.price !== undefined && { price: new Decimal(data.price) }),
+        },
+        include: productInternalInclude,
+      });
+    });
 
     return updated;
   } catch (e: any) {
@@ -186,7 +217,7 @@ export async function archiveProduct(id: number) {
         isBestseller: false,
         isCartRecommendation: false,
       },
-      include: productInclude,
+      include: productInternalInclude,
     });
   } catch (e: any) {
     if (e.code === "P2025") {
@@ -201,7 +232,7 @@ export async function restoreProduct(id: number) {
     return await prisma.product.update({
       where: { id },
       data: { archivedAt: null },
-      include: productInclude,
+      include: productInternalInclude,
     });
   } catch (e: any) {
     if (e.code === "P2025") {

@@ -23,7 +23,7 @@ describe("cake config is snapshotted onto the order at order time", () => {
     const product = await createProduct(category.id, 20);
     await createCakeConfigFor(product.id, {
       flavor: [flavorOption("Chocolate"), flavorOption("Vanilla")],
-      mediumMultiplier: 1.5,
+      mediumPrice: 55,
     });
 
     const createRes = await request(app)
@@ -49,14 +49,14 @@ describe("cake config is snapshotted onto the order at order time", () => {
     expect(createRes.status).toBe(201);
     const orderId = createRes.body.id as number;
     const originalItemPrice = createRes.body.items[0].price as number;
-    expect(originalItemPrice).toBeCloseTo(20 * 1.5);
+    expect(Number(originalItemPrice)).toBeCloseTo(55);
 
     // Admin edits the product's cake config afterwards: drops "Chocolate"
-    // from the allowed flavors and changes the size multiplier.
+    // from the allowed flavors and changes the size price.
     const patchRes = await request(app)
       .patch(`/internal/cake-config/${product.id}`)
       .set(bearer(adminToken))
-      .send({ flavor: [flavorOption("Vanilla")], mediumMultiplier: 3 });
+      .send({ flavor: [flavorOption("Vanilla")], mediumPrice: 80 });
 
     expect(patchRes.status).toBe(200);
 
@@ -71,8 +71,8 @@ describe("cake config is snapshotted onto the order at order time", () => {
     expect(item.cakeConfig.flavor).toEqual(flavorOption("Chocolate"));
     expect(item.cakeConfig.color).toEqual(colorOption("Red", "#FF0000"));
     expect(item.cakeConfig.messageColor).toEqual(colorOption("Black", "#000000"));
-    expect(item.price).toBeCloseTo(originalItemPrice);
-    expect(item.price).not.toBeCloseTo(20 * 3);
+    expect(Number(item.price)).toBeCloseTo(Number(originalItemPrice));
+    expect(Number(item.price)).not.toBeCloseTo(80);
   });
 
   it("rejects a new order that requests a flavor no longer allowed by the product's current CakeConfig", async () => {

@@ -21,6 +21,7 @@ import { useResponsive, TABLE_CONFIG} from "../shared/responsive";
 import { getApiErrorMessage } from "../shared/utils/apiError";
 import { displayName } from "../shared/utils/translations";
 import type { CakeColorOption } from "../types/cakeConfig.types";
+import { cakeSizeLabel } from "../shared/utils/cakeSize";
 
 
 const { Title, Text } = Typography;
@@ -161,7 +162,7 @@ const OrdersPage = () => {
         title: "Size",
         render: (_, item) =>
           isCake(item)
-            ? item.cakeConfig?.size ?? "—"
+            ? cakeSizeLabel(item.cakeConfig?.size)
             : null,
       },
       {

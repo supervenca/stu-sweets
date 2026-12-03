@@ -119,9 +119,12 @@ model CakeConfig {
   message             String?
   messageColor        Json
 
-  smallMultiplier  Float?
-  mediumMultiplier Float?
-  largeMultiplier  Float?
+  // Price of the whole cake per size (EUR). null = this cake isn't offered in that size.
+  // Admin labels: SMALL = bento, MEDIUM = 8-10 pieces, LARGE = 16 pieces, XL = 22 pieces.
+  smallPrice  Decimal? @db.Decimal(10, 2)
+  mediumPrice Decimal? @db.Decimal(10, 2)
+  largePrice  Decimal? @db.Decimal(10, 2)
+  xlPrice     Decimal? @db.Decimal(10, 2)
 
   product     Product @relation(fields: [productId], references: [id])
 }
@@ -206,8 +209,11 @@ enum UserRole {
   ADMIN
 }
 
+// SMALL = bento, MEDIUM = 8-10 pieces, LARGE = 16 pieces, XL = 22 pieces
+// (customer-facing names live in the storefront/admin, not in the DB)
 enum CakeSize {
   SMALL
   MEDIUM
   LARGE
+  XL
 }

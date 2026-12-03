@@ -1,3 +1,5 @@
+import type { CakeSize } from "@prisma/client";
+
 export interface OrderItemDto {
   productId: number;
   quantity: number;
@@ -6,7 +8,7 @@ export interface OrderItemDto {
 
   // Options are referenced by their id from the product's CakeConfig lists.
   cakeConfig?: {
-    size: "SMALL" | "MEDIUM" | "LARGE";
+    size: CakeSize;
     flavorId: string;
     colorId: string;
     message?: string;

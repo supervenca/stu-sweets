@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Row, Col, Table, Button, Space, Select, Popconfirm, Typography, InputNumber, message, Modal, Segmented } from "antd";
+import { Row, Col, Table, Button, Space, Select, Popconfirm, Typography, InputNumber, message, Modal, Segmented, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { Upload } from "antd";
 
@@ -33,6 +33,7 @@ import {
 } from "../shared/utils/translations";
 import { LocalizedInputs, LocalizedText } from "../components/LocalizedInputs";
 import { CakeOptionsEditor } from "../components/CakeOptionsEditor";
+import { CAKE_SIZES, toPrice } from "../shared/utils/cakeSize";
 
 
 const { Title, Text } = Typography;
@@ -49,6 +50,13 @@ const parseNumericInput = (value: string | undefined): number => {
     return NaN;
   }
   return Number(value);
+};
+
+const EMPTY_SIZE_PRICES = {
+  smallPrice: null,
+  mediumPrice: null,
+  largePrice: null,
+  xlPrice: null,
 };
 
 const ProductsPage = () => {
@@ -109,10 +117,7 @@ const ProductsPage = () => {
     color: [],
     flavor: [],
     messageColor: [],
-
-    smallMultiplier: 1,
-    mediumMultiplier: 1,
-    largeMultiplier: 1,
+    ...EMPTY_SIZE_PRICES,
   });
 
   useEffect(() => {
@@ -132,6 +137,12 @@ const ProductsPage = () => {
       message.error(error);
     }
   }, [error]);
+
+  // A cake with sizes configured gets its price from the cheapest size (set by
+  // the backend) — unless it's being moved to a category without cake options.
+  const isPriceFromSizes = (product: Product, categoryId: number | null) =>
+    !!product.cakeConfig &&
+    !!categories.find((c) => c.id === categoryId)?.requiresCakeOptions;
 
   // CREATE
   const handleCreate = async () => {
@@ -180,7 +191,10 @@ const ProductsPage = () => {
       return;
     }
 
-    if (!editingData.price || editingData.price <= 0) {
+    const record = products.find((p) => p.id === id);
+    const priceLocked = !!record && isPriceFromSizes(record, editingData.categoryId);
+
+    if (!priceLocked && (!editingData.price || editingData.price <= 0)) {
       message.error("Price must be greater than 0");
       return;
     }
@@ -192,11 +206,13 @@ const ProductsPage = () => {
     message.loading({ content: "Saving...", key });
 
     try {
+      const { price: editedPrice, ...rest } = editingData;
       await updateProduct(id, {
-        ...editingData,
+        ...rest,
         ...trimName(editingData),
         ...trimDescription(editingData),
-        price: Number(editingData.price)
+        // a configured cake's price comes from its size prices
+        ...(!priceLocked && { price: Number(editedPrice) }),
       });
 
       message.success({ content: "Updated!", key });
@@ -332,18 +348,19 @@ const openCakeConfig = async (product: Product) => {
       flavor: config.flavor,
       messageColor: config.messageColor,
 
-      smallMultiplier: config.smallMultiplier ?? 1,
-      mediumMultiplier: config.mediumMultiplier ?? 1,
-      largeMultiplier: config.largeMultiplier ?? 1,
+      smallPrice: toPrice(config.smallPrice),
+      mediumPrice: toPrice(config.mediumPrice),
+      largePrice: toPrice(config.largePrice),
+      xlPrice: toPrice(config.xlPrice),
     });
   } else {
     setConfigForm({
       color: [],
       flavor: [],
       messageColor: [],
-      smallMultiplier: 1,
-      mediumMultiplier: 1,
-      largeMultiplier: 1,
+      ...EMPTY_SIZE_PRICES,
+      // first setup: start from the product's current price as the bento price
+      smallPrice: product.price ? Number(product.price) : null,
     });
   }
 
@@ -353,15 +370,15 @@ const openCakeConfig = async (product: Product) => {
 const handleSaveCakeConfig = async () => {
   if (!selectedProduct) return;
 
-  if (
-    !configForm.smallMultiplier ||
-    configForm.smallMultiplier <= 0 ||
-    !configForm.mediumMultiplier ||
-    configForm.mediumMultiplier <= 0 ||
-    !configForm.largeMultiplier ||
-    configForm.largeMultiplier <= 0
-  ) {
-    message.error("Multipliers must be greater than 0");
+  const sizePrices = CAKE_SIZES.map(({ priceField }) => configForm[priceField] ?? null);
+
+  if (sizePrices.every((p) => p === null)) {
+    message.error("Set a price for at least one cake size");
+    return;
+  }
+
+  if (sizePrices.some((p) => p !== null && !(p > 0))) {
+    message.error("Size prices must be greater than 0");
     return;
   }
 
@@ -385,6 +402,8 @@ const handleSaveCakeConfig = async () => {
     message.success("Cake config saved");
 
     setCakeConfigOpen(false);
+    // the product's "from" price is recalculated from the size prices
+    await fetchProducts();
   } catch (err) {
     message.error(getApiErrorMessage(err, "Failed to save cake config"));
   }
@@ -428,21 +447,45 @@ const handleSaveCakeConfig = async () => {
     },
     {
       title: "Price (€)",
-      render: (_, record) =>
-        editingId === record.id ? (
-          <InputNumber
-            value={editingData.price}
-            parser={parseNumericInput}
-            onChange={(value) =>
-              setEditingData((prev) => ({
-                ...prev,
-                price: typeof value === "number" ? value : 0,
-              }))
-            }
-          />
-        ) : (
-          record.price
-        ),
+      render: (_, record) => {
+        const isEditing = editingId === record.id;
+        const categoryId = isEditing ? editingData.categoryId : record.categoryId;
+
+        if (isPriceFromSizes(record, categoryId)) {
+          return (
+            <Space direction="vertical" size={0}>
+              <Text>from {Number(record.price)}</Text>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                set in Cake config
+              </Text>
+            </Space>
+          );
+        }
+
+        if (isEditing) {
+          return (
+            <InputNumber
+              value={editingData.price}
+              parser={parseNumericInput}
+              onChange={(value) =>
+                setEditingData((prev) => ({
+                  ...prev,
+                  price: typeof value === "number" ? value : 0,
+                }))
+              }
+            />
+          );
+        }
+
+        return (
+          <Space direction="vertical" size={4}>
+            <span>{record.price}</span>
+            {record.category?.requiresCakeOptions && !record.cakeConfig && (
+              <Tag color="orange">No sizes yet</Tag>
+            )}
+          </Space>
+        );
+      },
     },
     {
       title: "Category",
@@ -861,52 +904,37 @@ const handleSaveCakeConfig = async () => {
         />
 
         <div style={{ marginBottom: 16 }}>
-          <Text>Small Multiplier</Text>
+          <Text strong>Sizes &amp; prices (€)</Text>
+          <div>
+            <Text type="secondary">
+              Price of the whole cake. Leave empty if this cake isn't offered in that size.
+              The cheapest size becomes the product's "from" price in the catalog.
+            </Text>
+          </div>
 
-          <InputNumber
-            style={{ width: "100%" }}
-            value={configForm.smallMultiplier}
-            parser={parseNumericInput}
-            onChange={(v) =>
-              setConfigForm({
-                ...configForm,
-                smallMultiplier: Number(v),
-              })
-            }
-          />
+          <Row gutter={[8, 8]} style={{ marginTop: 8 }}>
+            {CAKE_SIZES.map(({ size, label, priceField }) => (
+              <Col key={size} xs={12} sm={6}>
+                <Text>{label}</Text>
+                <InputNumber
+                  aria-label={`${label} price`}
+                  style={{ width: "100%" }}
+                  min={0}
+                  precision={2}
+                  placeholder="Not offered"
+                  value={configForm[priceField] ?? null}
+                  onChange={(v) =>
+                    setConfigForm({
+                      ...configForm,
+                      [priceField]: typeof v === "number" ? v : null,
+                    })
+                  }
+                />
+              </Col>
+            ))}
+          </Row>
         </div>
 
-        <div style={{ marginBottom: 16 }}>
-          <Text>Medium Multiplier</Text>
-
-          <InputNumber
-            style={{ width: "100%" }}
-            value={configForm.mediumMultiplier}
-            parser={parseNumericInput}
-            onChange={(v) =>
-              setConfigForm({
-                ...configForm,
-                mediumMultiplier: Number(v),
-              })
-            }
-          />
-        </div>
-
-        <div>
-          <Text>Large Multiplier</Text>
-
-          <InputNumber
-            style={{ width: "100%" }}
-            value={configForm.largeMultiplier}
-            parser={parseNumericInput}
-            onChange={(v) =>
-              setConfigForm({
-                ...configForm,
-                largeMultiplier: Number(v),
-              })
-            }
-          />
-        </div>
         <Button
           danger
           onClick={async () => {
@@ -914,6 +942,7 @@ const handleSaveCakeConfig = async () => {
 
             try {
               await removeCakeConfig(selectedProduct.id);
+              await fetchProducts();
               message.success("Cake config removed");
               setCakeConfigOpen(false);
             } catch (err) {

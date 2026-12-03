@@ -95,6 +95,7 @@ describe("cake config options", () => {
       .send({
         flavor: [{ nameBg: "Ванилия", nameEn: "Vanilla", nameRu: "Ваниль" }],
         color: [{ nameBg: "Бял", nameEn: "White", nameRu: "Белый", hex: "#ffffff" }],
+        smallPrice: 25,
       });
 
     expect(created.status).toBe(201);

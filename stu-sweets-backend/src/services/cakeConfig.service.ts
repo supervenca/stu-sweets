@@ -1,13 +1,25 @@
 import { randomUUID } from "node:crypto";
-import { Prisma } from "@prisma/client";
+import { Prisma, type CakeConfig } from "@prisma/client";
 import prisma from "../prisma/client.js";
 import { CreateCakeConfigDto, UpdateCakeConfigDto } from "../types/cakeConfig.types.js";
 import { HttpError } from "../utils/httpError.js";
+import { CAKE_SIZE_PRICE_FIELD, minCakeSizePrice } from "../utils/cakeSize.js";
 
 // New options come without an id — give them one; existing ones keep theirs,
 // so orders that reference an option by id keep resolving after edits.
 function withIds<T extends { id?: string }>(options: T[]): Prisma.InputJsonValue {
   return options.map((o) => ({ ...o, id: o.id ?? randomUUID() }));
+}
+
+// For a configured cake, Product.price is the catalog "from" price = its cheapest
+// size. It's derived here on every save, never edited by hand (see updateProduct).
+async function syncFromPrice(tx: Prisma.TransactionClient, config: CakeConfig) {
+  const fromPrice = minCakeSizePrice(config);
+  if (fromPrice === null) return; // schema/service guarantee at least one size
+  await tx.product.update({
+    where: { id: config.productId },
+    data: { price: fromPrice },
+  });
 }
 
 export async function getCakeConfig(
@@ -47,17 +59,22 @@ export async function createCakeConfig(
     throw new HttpError(409, "CakeConfig already exists for product");
   }
 
-  return prisma.cakeConfig.create({
-    data: {
-      productId: data.productId,
-      flavor: withIds(data.flavor),
-      color: withIds(data.color),
-      messageColor: withIds(data.messageColor),
+  return prisma.$transaction(async (tx) => {
+    const created = await tx.cakeConfig.create({
+      data: {
+        productId: data.productId,
+        flavor: withIds(data.flavor),
+        color: withIds(data.color),
+        messageColor: withIds(data.messageColor),
 
-      smallMultiplier: data.smallMultiplier ?? 1,
-      mediumMultiplier: data.mediumMultiplier ?? 1.5,
-      largeMultiplier: data.largeMultiplier ?? 2,
-    }
+        smallPrice: data.smallPrice ?? null,
+        mediumPrice: data.mediumPrice ?? null,
+        largePrice: data.largePrice ?? null,
+        xlPrice: data.xlPrice ?? null,
+      },
+    });
+    await syncFromPrice(tx, created);
+    return created;
   });
 }
 
@@ -82,21 +99,30 @@ export async function updateCakeConfig(productId: number, data: UpdateCakeConfig
     );
   }
 
-  await prisma.cakeConfig.update({
-    where: { productId },
-    data: {
-      ...(data.flavor && { flavor: withIds(data.flavor) }),
-      ...(data.color && { color: withIds(data.color) }),
-      ...(data.messageColor && { messageColor: withIds(data.messageColor) }),
+  // undefined = keep the stored price, null = size no longer offered
+  const prices = Object.values(CAKE_SIZE_PRICE_FIELD).map((field) =>
+    data[field] !== undefined ? data[field] : config[field]
+  );
+  if (prices.every((p) => p == null)) {
+    throw new HttpError(400, "Set a price for at least one cake size");
+  }
 
-      ...(data.smallMultiplier !== undefined && { smallMultiplier: data.smallMultiplier }),
-      ...(data.mediumMultiplier !== undefined && { mediumMultiplier: data.mediumMultiplier }),
-      ...(data.largeMultiplier !== undefined && { largeMultiplier: data.largeMultiplier }),
-    },
-  });
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.cakeConfig.update({
+      where: { productId },
+      data: {
+        ...(data.flavor && { flavor: withIds(data.flavor) }),
+        ...(data.color && { color: withIds(data.color) }),
+        ...(data.messageColor && { messageColor: withIds(data.messageColor) }),
 
-  return prisma.cakeConfig.findUnique({
-    where: { productId },
+        ...(data.smallPrice !== undefined && { smallPrice: data.smallPrice }),
+        ...(data.mediumPrice !== undefined && { mediumPrice: data.mediumPrice }),
+        ...(data.largePrice !== undefined && { largePrice: data.largePrice }),
+        ...(data.xlPrice !== undefined && { xlPrice: data.xlPrice }),
+      },
+    });
+    await syncFromPrice(tx, updated);
+    return updated;
   });
 }
 

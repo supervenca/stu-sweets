@@ -29,22 +29,35 @@ function optionList<T extends z.ZodType<{ id?: string }>>(item: T) {
   );
 }
 
-export const createCakeConfigSchema = z.object({
-  flavor: optionList(flavorOptionSchema).default([]),
-  color: optionList(colorOptionSchema).default([]),
-  messageColor: optionList(colorOptionSchema).default([]),
+// Price of the whole cake per size, EUR. null/omitted = size not offered.
+const sizePrice = z.number().positive().max(100000).nullable().optional();
 
-  smallMultiplier: z.number().positive().default(1),
-  mediumMultiplier: z.number().positive().default(1.5),
-  largeMultiplier: z.number().positive().default(2),
-});
+const sizePricesShape = {
+  smallPrice: sizePrice,
+  mediumPrice: sizePrice,
+  largePrice: sizePrice,
+  xlPrice: sizePrice,
+};
 
+const hasAnySizePrice = (d: Partial<Record<keyof typeof sizePricesShape, number | null>>) =>
+  Object.keys(sizePricesShape).some((k) => d[k as keyof typeof sizePricesShape] != null);
+
+export const createCakeConfigSchema = z
+  .object({
+    flavor: optionList(flavorOptionSchema).default([]),
+    color: optionList(colorOptionSchema).default([]),
+    messageColor: optionList(colorOptionSchema).default([]),
+    ...sizePricesShape,
+  })
+  .refine(hasAnySizePrice, {
+    message: "Set a price for at least one cake size",
+    path: ["smallPrice"],
+  });
+
+// "At least one size" for updates is checked in the service against the stored config.
 export const updateCakeConfigSchema = z.object({
   flavor: optionList(flavorOptionSchema).optional(),
   color: optionList(colorOptionSchema).optional(),
   messageColor: optionList(colorOptionSchema).optional(),
-
-  smallMultiplier: z.number().positive().optional(),
-  mediumMultiplier: z.number().positive().optional(),
-  largeMultiplier: z.number().positive().optional(),
+  ...sizePricesShape,
 });

@@ -60,9 +60,10 @@ export async function createCakeConfigFor(
     flavor: CakeFlavorOption[];
     color: CakeColorOption[];
     messageColor: CakeColorOption[];
-    smallMultiplier: number;
-    mediumMultiplier: number;
-    largeMultiplier: number;
+    smallPrice: number | null;
+    mediumPrice: number | null;
+    largePrice: number | null;
+    xlPrice: number | null;
   }> = {}
 ) {
   return prisma.cakeConfig.create({
@@ -71,9 +72,11 @@ export async function createCakeConfigFor(
       flavor: overrides.flavor ?? [flavorOption("Chocolate"), flavorOption("Vanilla")],
       color: overrides.color ?? [colorOption("Red", "#FF0000"), colorOption("White", "#FFFFFF")],
       messageColor: overrides.messageColor ?? [colorOption("Black", "#000000")],
-      smallMultiplier: overrides.smallMultiplier ?? 1,
-      mediumMultiplier: overrides.mediumMultiplier ?? 1.5,
-      largeMultiplier: overrides.largeMultiplier ?? 2,
+      // defaults mirror the client's price list: bento 25, 8-10 pcs 55, 16 pcs 90; 22 pcs not offered
+      smallPrice: overrides.smallPrice !== undefined ? overrides.smallPrice : 25,
+      mediumPrice: overrides.mediumPrice !== undefined ? overrides.mediumPrice : 55,
+      largePrice: overrides.largePrice !== undefined ? overrides.largePrice : 90,
+      xlPrice: overrides.xlPrice !== undefined ? overrides.xlPrice : null,
     },
   });
 }

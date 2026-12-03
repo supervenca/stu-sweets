@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { CAKE_SIZES } from "../utils/cakeSize.js";
 
 // flavorId / colorId / messageColorId — `id` of an option from the product's CakeConfig
 export const cakeConfigSchema = z.object({
-  size: z.enum(["SMALL", "MEDIUM", "LARGE"]),
+  size: z.enum(CAKE_SIZES),
   flavorId: z.string().trim().min(1),
   colorId: z.string().trim().min(1),
   message: z.string().trim().optional(),

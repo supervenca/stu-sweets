@@ -26,6 +26,9 @@ export type Product = LocalizedName & LocalizedDescription & {
   isCartRecommendation?: boolean;
   // set when the product was "deleted" but already appears in orders
   archivedAt?: string | null;
+  // present once a cake has its sizes configured — its price is then the
+  // cheapest size price, maintained by the backend (read-only here)
+  cakeConfig?: { id: number } | null;
 };
 
 type CreateProductDto = LocalizedName & LocalizedDescription & {
@@ -48,7 +51,8 @@ type ProductsState = {
   fetchProducts: () => Promise<void>;
   fetchArchivedProducts: () => Promise<void>;
   createProduct: (data: CreateProductDto) => Promise<void>;
-  updateProduct: (id: number, data: CreateProductDto) => Promise<void>;
+  // `price` is omitted for configured cakes (the backend derives it)
+  updateProduct: (id: number, data: Partial<CreateProductDto>) => Promise<void>;
   deleteProduct: (id: number) => Promise<void>;
   // hides the product from the storefront (the only way for an ordered product)
   archiveProduct: (id: number) => Promise<void>;

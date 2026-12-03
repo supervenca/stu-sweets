@@ -1,4 +1,5 @@
 import type { LocalizedName } from "./translations.types";
+import type { CakeSizePriceField } from "../shared/utils/cakeSize";
 
 // `id` is assigned by the server; new options are sent without it. Existing
 // options must be sent back with their id — orders reference options by it.
@@ -12,12 +13,19 @@ export interface CakeConfigPayload {
   color: CakeColorOption[];
   messageColor: CakeColorOption[];
 
-  smallMultiplier?: number;
-  mediumMultiplier?: number;
-  largeMultiplier?: number;
+  // Price of the whole cake per size, EUR; null = not offered in this size
+  smallPrice?: number | null;
+  mediumPrice?: number | null;
+  largePrice?: number | null;
+  xlPrice?: number | null;
 }
 
-export interface CakeConfig extends CakeConfigPayload {
+// As returned by the API: Decimal prices come as strings.
+export interface CakeConfig extends Omit<CakeConfigPayload, CakeSizePriceField> {
   id: number;
   productId: number;
+  smallPrice: string | null;
+  mediumPrice: string | null;
+  largePrice: string | null;
+  xlPrice: string | null;
 }

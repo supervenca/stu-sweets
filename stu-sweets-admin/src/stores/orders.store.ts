@@ -4,6 +4,7 @@ import { getApiErrorMessage } from "../shared/utils/apiError";
 import { getAuthToken } from "../shared/utils/authToken";
 import type { LocalizedName } from "../types/translations.types";
 import type { CakeColorOption, CakeFlavorOption } from "../types/cakeConfig.types";
+import type { CakeSize } from "../shared/utils/cakeSize";
 
 export interface OrderItem {
   id: number;
@@ -21,7 +22,7 @@ export interface OrderItem {
   };
   // Snapshot of the options chosen at order time.
   cakeConfig?: {
-    size?: "SMALL" | "MEDIUM" | "LARGE";
+    size?: CakeSize;
     flavor?: CakeFlavorOption | null;
     color?: CakeColorOption | null;
     message?: string | null;
