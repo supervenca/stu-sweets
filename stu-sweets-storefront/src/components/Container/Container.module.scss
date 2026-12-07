@@ -1,0 +1,4 @@
+.container {
+  width: min(100% - 2 * var(--spacing-4), var(--size-content));
+  margin-inline: auto;
+}

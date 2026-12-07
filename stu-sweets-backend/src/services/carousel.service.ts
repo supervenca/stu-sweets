@@ -3,6 +3,15 @@ import { CreateCarouselSlideDto, UpdateCarouselSlideDto } from "../types/carouse
 import { HttpError } from "../utils/httpError.js";
 import { diskStorage } from "./file.storage.js";
 
+// Public (storefront): only slides the admin has switched on
+export async function getActiveSlides() {
+  return prisma.carouselSlide.findMany({
+    where: { isActive: true },
+    orderBy: { sortOrder: "asc" },
+  });
+}
+
+// Admin: all slides, including switched-off ones
 export async function getAllSlides() {
   return prisma.carouselSlide.findMany({
     orderBy: {

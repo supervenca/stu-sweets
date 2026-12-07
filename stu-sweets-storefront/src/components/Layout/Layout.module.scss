@@ -1,52 +1,10 @@
+// Footer sticks to the bottom on short pages.
 .layout {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
-.header,
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-4) var(--spacing-8);
-  padding: var(--spacing-4) var(--spacing-6);
-}
-
-.header {
-  border-bottom: 1px solid var(--border);
-}
-
-.footer {
-  flex-direction: column;
-  align-items: flex-start;
-  border-top: 1px solid var(--border);
-}
-
-.logo {
-  display: block;
-}
-
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-2) var(--spacing-6);
-  font: var(--type-small);
-
-  a:hover {
-    color: var(--accent-hover);
-  }
-}
-
 .main {
   flex: 1;
-  width: 100%;
-  max-width: var(--size-content);
-  margin: 0 auto;
-  padding: var(--spacing-12) var(--spacing-4);
-}
-
-.copyright {
-  font: var(--type-caption);
-  color: var(--text-muted);
 }

@@ -7,6 +7,9 @@ export type PickupDay = {
   capacity: number;
   booked: number;
   status: "AVAILABLE" | "FULL" | "UNAVAILABLE";
+  // can a customer pick this day on the storefront (also false inside the
+  // preparation window); the admin calendar keeps using `status`
+  isAvailable: boolean;
 };
 
 export type BakerySettings = {

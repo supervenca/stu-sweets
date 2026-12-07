@@ -1,0 +1,38 @@
+// Shared look of dropdown panels and their rows (UI Kit → Dropdown / *panel, Dropdown / Option).
+// Used by Select (form field) and DropdownMenu (header navigation, language).
+
+// Panel: surface, 1px border, radius 8, padding 8, 4px between rows. No shadow in the design.
+@mixin panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  margin: 0;
+  padding: var(--spacing-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  list-style: none;
+}
+
+// Row: 44px min, padding 12, radius 4, Text/Body.
+@mixin option {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-height: var(--size-control-m);
+  padding: var(--spacing-3);
+  border-radius: var(--radius-sm);
+  font: var(--type-body);
+  color: var(--text);
+}
+
+// Hover / keyboard-active row
+@mixin option-highlighted {
+  background: var(--surface-muted);
+}
+
+// Current value (selected option, current page, current language)
+@mixin option-selected {
+  background: var(--surface-muted);
+  color: var(--accent);
+}

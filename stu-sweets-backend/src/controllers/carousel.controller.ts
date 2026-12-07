@@ -1,9 +1,16 @@
 import { Request, Response } from "express";
 import { uploadFile } from "../services/file.service.js";
-import { getAllSlides, createSlide, updateSlide, deleteSlide, moveSlideUp, moveSlideDown } from "../services/carousel.service.js";
+import { getActiveSlides, getAllSlides, createSlide, updateSlide, deleteSlide, moveSlideUp, moveSlideDown } from "../services/carousel.service.js";
 import { HttpError } from "../utils/httpError.js";
 import { parseId } from "../utils/parseId.js";
 
+// GET /carousel — storefront: active slides only
+export async function getActiveSlidesController(req: Request, res: Response) {
+  const slides = await getActiveSlides();
+  return res.json(slides);
+}
+
+// GET /internal/carousel — admin: all slides, including switched-off ones
 export async function getAllSlidesController(req: Request, res: Response) {
   const slides = await getAllSlides();
   return res.json(slides);

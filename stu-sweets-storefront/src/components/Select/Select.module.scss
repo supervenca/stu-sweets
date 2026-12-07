@@ -1,4 +1,5 @@
 @use '@/components/FormField/control';
+@use '@/styles/dropdown';
 
 .root {
   position: relative;
@@ -42,25 +43,16 @@
   @include control.icon(trailing);
 }
 
-// Dropdown / Options panel: 8px below the field, padding 8, gap 4.
-// No shadow in the design — the border separates it from the page.
+// Dropdown / Options panel: 8px below the field.
 .panel {
+  @include dropdown.panel;
   position: absolute;
   top: calc(100% + var(--spacing-2));
   right: 0;
   left: 0;
   z-index: 20;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-1);
   max-height: 296px; // ~6 options, then scroll
-  margin: 0;
-  padding: var(--spacing-2);
   overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  list-style: none;
 
   &[hidden] {
     display: none;
@@ -70,24 +62,16 @@
 // Dropdown / Option: Default / Hover / Selected / Disabled.
 // Selected = muted fill + accent text (no checkmark since the 2026-11-30 design update).
 .option {
-  display: flex;
+  @include dropdown.option;
   flex-shrink: 0;
-  align-items: center;
-  gap: var(--spacing-3);
-  min-height: var(--size-control-m);
-  padding: var(--spacing-3);
-  border-radius: var(--radius-sm);
-  font: var(--type-body);
-  color: var(--text);
   cursor: pointer;
 
   &[data-active] {
-    background: var(--surface-muted);
+    @include dropdown.option-highlighted;
   }
 
   &[aria-selected='true'] {
-    background: var(--surface-muted);
-    color: var(--accent);
+    @include dropdown.option-selected;
   }
 
   &[aria-disabled='true'] {

@@ -1,11 +1,13 @@
 import { Router } from "express";
-import { createSlideController, deleteSlideController, moveSlideDownController, moveSlideUpController, updateSlideController } from "../controllers/carousel.controller.js";
+import { getAllSlidesController, createSlideController, deleteSlideController, moveSlideDownController, moveSlideUpController, updateSlideController } from "../controllers/carousel.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 import { upload } from "../middlewares/file.middleware.js";
 
 const router = Router();
 
 router.use(authMiddleware);
+
+router.get("/", getAllSlidesController);
 
 router.post(
   "/",

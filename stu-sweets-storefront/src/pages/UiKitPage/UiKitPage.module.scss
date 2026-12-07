@@ -46,6 +46,21 @@
   font: var(--type-label);
 }
 
+.apiCheck {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--spacing-2) var(--spacing-6);
+  font: var(--type-small);
+
+  dt {
+    font: var(--type-label);
+  }
+}
+
+.error {
+  color: var(--error);
+}
+
 .chips {
   display: grid;
   grid-template-columns: repeat(5, 1fr);

@@ -3,6 +3,7 @@ import CalendarIcon from '@/assets/icons/calendar.svg?react'
 import ClockIcon from '@/assets/icons/clock.svg?react'
 import PlusIcon from '@/assets/icons/plus.svg?react'
 import { Button, ButtonLink } from '@/components/Button/Button'
+import Container from '@/components/Container/Container'
 import Checkbox from '@/components/ChoiceControl/Checkbox'
 import Radio from '@/components/ChoiceControl/Radio'
 import OptionChip from '@/components/OptionChip/OptionChip'
@@ -10,6 +11,7 @@ import QuantityStepper from '@/components/QuantityStepper/QuantityStepper'
 import Select from '@/components/Select/Select'
 import TextArea from '@/components/TextArea/TextArea'
 import TextField from '@/components/TextField/TextField'
+import ApiCheck from './ApiCheck'
 import s from './UiKitPage.module.scss'
 
 // DEV ONLY (route exists only in `npm run dev`): every base component in all
@@ -40,8 +42,13 @@ export default function UiKitPage() {
   const [quantity, setQuantity] = useState(1)
 
   return (
-    <div className={s.page}>
+    <Container className={s.page}>
       <h1 className={s.title}>UI Kit</h1>
+
+      <section className={s.section}>
+        <h2 className={s.heading}>API (данные с бэкенда)</h2>
+        <ApiCheck />
+      </section>
 
       <section className={s.section}>
         <h2 className={s.heading}>Button</h2>
@@ -117,6 +124,6 @@ export default function UiKitPage() {
           <QuantityStepper value={2} onChange={() => {}} disabled />
         </div>
       </section>
-    </div>
+    </Container>
   )
 }

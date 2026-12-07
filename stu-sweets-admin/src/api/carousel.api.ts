@@ -2,7 +2,7 @@ import api from "./httpClient";
 
 export const carouselApi = {
   fetchSlides: () => {
-    return api.get("/carousel");
+    return api.get("/internal/carousel");
   },
   uploadSlide: (file: File) => {
   const formData = new FormData();

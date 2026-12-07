@@ -1,3 +1,8 @@
+// Same vertical padding as the "Main" block on the Figma screens: 32 top, 64 bottom.
+.page {
+  padding-block: var(--spacing-8) var(--spacing-16);
+}
+
 .title {
   font: var(--type-heading-page);
 }

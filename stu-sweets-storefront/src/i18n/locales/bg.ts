@@ -35,6 +35,8 @@ export const bg: Translation = {
     delivery: 'Доставка и плащане',
     privacy: 'Политика за поверителност',
     legal: 'Правна информация',
+    hours: 'Пн–Нд: 10:00–20:00',
+    navigation: 'Информация',
     copyright: '© {{year}} Stu Sweets. Всички права запазени.',
   },
   home: {
@@ -66,14 +68,11 @@ export const bg: Translation = {
     commentPlaceholder: 'Вашите желания, надписи, специални детайли…',
     dontForget: 'Не забравяйте да поръчате',
   },
-  colors: {
-    pink: 'Пудрово розово',
-    red: 'Розово',
-    berry: 'Малиново',
-    sage: 'Салвия',
-    green: 'Зелено',
-    white: 'Бяло',
-    black: 'Черно',
+  cakeSizes: {
+    SMALL: 'Бенто',
+    MEDIUM: '8–10 парчета',
+    LARGE: '16 парчета',
+    XL: '22 парчета',
   },
   cart: {
     title: 'Количка',

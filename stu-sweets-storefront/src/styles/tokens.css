@@ -28,18 +28,6 @@
      Separate color, not the accent variable. */
   --focus-ring: 0 0 0 3px rgba(119, 40, 62, 0.45);
 
-  /* ---------- Colors: cake swatches ----------
-     The product/* variables were deleted in Figma (2026-11-30): cake colors
-     are product data and should come from the catalog (backend). Kept until
-     the backend provides colors, so the swatches can render meanwhile. */
-  --color-product-pink: #cf8e88;   /* Пудровый */
-  --color-product-red: #9e5562;    /* Розовый */
-  --color-product-berry: #8a5a63;  /* Ягодный */
-  --color-product-sage: #8ea79b;   /* Шалфей */
-  --color-product-green: #4e7b61;  /* Зелёный */
-  --color-product-white: #fffdfc;  /* Белый */
-  --color-product-black: #271f1d;  /* Чёрный */
-
   /* ---------- Typography: families ----------
      Viaoda Libre — заголовки. Open Sans — текст, навигация, формы, цены.
      Both have Cyrillic, so RU/BG/EN look the same. */

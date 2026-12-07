@@ -49,7 +49,7 @@ export async function getPickupSlotByDate(date: Date) {
 
 //Получить capacity (максимум заказов/тортов на день)
 export async function getPickupCapacity(date: Date) {
-  const settings = await prisma.bakerySettings.findFirst();
+  const settings = await getBakerySettings();
 
   const slot = await getPickupSlotByDate(date);
 
@@ -164,8 +164,12 @@ function getDateRange(daysAhead = 90) {
 }
 
 //календарь для админки
+// `status` is for the admin (a day inside the preparation window still shows how
+// many cakes are booked); `isAvailable` mirrors what POST /orders accepts
+// (validatePickupDate) — the storefront offers only days with isAvailable: true.
 export const getPickupCalendar = async () => {
-  const settings = await prisma.bakerySettings.findFirst();
+  // same defaults as validatePickupDate, so both agree even before settings are saved
+  const settings = await getBakerySettings();
 
   const slots = await prisma.pickupSlot.findMany();
 
@@ -247,6 +251,7 @@ export const getPickupCalendar = async () => {
       capacity,
       booked,
       status,
+      isAvailable,
       isSlotOverridden: !!slot,
       slotCapacity: slot?.maxCakeQuantity ?? null,
       globalCapacity: settings?.defaultDailyCakeCapacity ?? 0,

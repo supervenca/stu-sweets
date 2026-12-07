@@ -36,6 +36,8 @@ export const ru = {
     delivery: 'Доставка и оплата',
     privacy: 'Политика конфиденциальности',
     legal: 'Юридическая информация',
+    hours: 'Пн–Вс: 10:00–20:00',
+    navigation: 'Информация',
     copyright: '© {{year}} Stu Sweets. Все права защищены.',
   },
   home: {
@@ -67,15 +69,12 @@ export const ru = {
     commentPlaceholder: 'Ваши пожелания, надписи, особые детали…',
     dontForget: 'Не забудьте заказать',
   },
-  // Keys match the --color-product-* tokens in styles/tokens.css
-  colors: {
-    pink: 'Пудровый',
-    red: 'Розовый',
-    berry: 'Ягодный',
-    sage: 'Шалфей',
-    green: 'Зелёный',
-    white: 'Белый',
-    black: 'Чёрный',
+  // API size codes → customer-facing names (shared/utils/cakeSize.ts)
+  cakeSizes: {
+    SMALL: 'Бенто',
+    MEDIUM: '8–10 кусков',
+    LARGE: '16 кусков',
+    XL: '22 куска',
   },
   cart: {
     title: 'Корзина',

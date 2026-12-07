@@ -1,9 +1,9 @@
 import { Router } from "express";
-import { getAllSlidesController } from "../controllers/carousel.controller.js";
+import { getActiveSlidesController } from "../controllers/carousel.controller.js";
 
 const router = Router();
 
 
-router.get("/", getAllSlidesController);
+router.get("/", getActiveSlidesController);
 
 export default router;

@@ -4,6 +4,13 @@
 export const SUPPORTED_LANGS = ['bg', 'en', 'ru'] as const
 export type Lang = (typeof SUPPORTED_LANGS)[number]
 
+/** Language names in their own language — the same in every UI language (language menu). */
+export const LANG_NAMES: Record<Lang, string> = {
+  bg: 'Български',
+  en: 'English',
+  ru: 'Русский',
+}
+
 // Used when neither a saved choice nor the browser language matches.
 export const DEFAULT_LANG: Lang = 'bg'
 

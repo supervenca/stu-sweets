@@ -33,6 +33,8 @@ export const en: Translation = {
     delivery: 'Delivery & payment',
     privacy: 'Privacy policy',
     legal: 'Legal information',
+    hours: 'Mon–Sun: 10:00–20:00',
+    navigation: 'Information',
     copyright: '© {{year}} Stu Sweets. All rights reserved.',
   },
   home: {
@@ -63,14 +65,11 @@ export const en: Translation = {
     commentPlaceholder: 'Your wishes, inscriptions, special details…',
     dontForget: "Don't forget to order",
   },
-  colors: {
-    pink: 'Powder pink',
-    red: 'Pink',
-    berry: 'Berry',
-    sage: 'Sage',
-    green: 'Green',
-    white: 'White',
-    black: 'Black',
+  cakeSizes: {
+    SMALL: 'Bento',
+    MEDIUM: '8–10 pieces',
+    LARGE: '16 pieces',
+    XL: '22 pieces',
   },
   cart: {
     title: 'Cart',
