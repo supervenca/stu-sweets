@@ -27,8 +27,9 @@ export type Product = LocalizedName & LocalizedDescription & {
   // set when the product was "deleted" but already appears in orders
   archivedAt?: string | null;
   // present once a cake has its sizes configured — its price is then the
-  // cheapest size price, maintained by the backend (read-only here)
-  cakeConfig?: { id: number } | null;
+  // cheapest size price, maintained by the backend (read-only here).
+  // flavor/color: an empty list means the cake can't be ordered yet.
+  cakeConfig?: { id: number; flavor?: unknown[]; color?: unknown[] } | null;
 };
 
 type CreateProductDto = LocalizedName & LocalizedDescription & {

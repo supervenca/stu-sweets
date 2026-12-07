@@ -144,6 +144,19 @@ const ProductsPage = () => {
     !!product.cakeConfig &&
     !!categories.find((c) => c.id === categoryId)?.requiresCakeOptions;
 
+  // Why a cake can't be ordered on the site yet (shown as an orange tag), or null
+  const cakeSetupWarning = (product: Product): string | null => {
+    if (!product.category?.requiresCakeOptions) return null;
+    const config = product.cakeConfig;
+    if (!config) return "No sizes yet";
+    const noFlavor = !config.flavor?.length;
+    const noColor = !config.color?.length;
+    if (noFlavor && noColor) return "Add a flavor and a color";
+    if (noFlavor) return "Add a flavor";
+    if (noColor) return "Add a color";
+    return null;
+  };
+
   // CREATE
   const handleCreate = async () => {
     if (!hasAllNames(name)) {
@@ -382,6 +395,11 @@ const handleSaveCakeConfig = async () => {
     return;
   }
 
+  if (configForm.flavor.length === 0 || configForm.color.length === 0) {
+    message.error("Add at least one flavor and one color");
+    return;
+  }
+
   if (
     !optionsHaveAllNames(configForm.flavor) ||
     !optionsHaveAllNames(configForm.color) ||
@@ -451,13 +469,18 @@ const handleSaveCakeConfig = async () => {
         const isEditing = editingId === record.id;
         const categoryId = isEditing ? editingData.categoryId : record.categoryId;
 
+        const setupWarning = cakeSetupWarning(record);
+
         if (isPriceFromSizes(record, categoryId)) {
           return (
-            <Space direction="vertical" size={0}>
-              <Text>from {Number(record.price)}</Text>
-              <Text type="secondary" style={{ fontSize: 12 }}>
-                set in Cake config
-              </Text>
+            <Space direction="vertical" size={4}>
+              <Space direction="vertical" size={0}>
+                <Text>from {Number(record.price)}</Text>
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  set in Cake config
+                </Text>
+              </Space>
+              {setupWarning && <Tag color="orange">{setupWarning}</Tag>}
             </Space>
           );
         }
@@ -480,9 +503,7 @@ const handleSaveCakeConfig = async () => {
         return (
           <Space direction="vertical" size={4}>
             <span>{record.price}</span>
-            {record.category?.requiresCakeOptions && !record.cakeConfig && (
-              <Tag color="orange">No sizes yet</Tag>
-            )}
+            {setupWarning && <Tag color="orange">{setupWarning}</Tag>}
           </Space>
         );
       },

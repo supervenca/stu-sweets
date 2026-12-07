@@ -9,7 +9,10 @@ import {
   createCakeConfigFor,
   uniqueName,
   flavorOption,
+  colorOption,
 } from "./helpers/fixtures.js";
+
+const PINK = () => [colorOption("Pink", "#CC7B7B")];
 
 function orderCake(productId: number, size: string) {
   return request(app)
@@ -89,13 +92,13 @@ describe("cake sizes are priced per size from the product's CakeConfig", () => {
     const none = await request(app)
       .post(`/internal/cake-config/${product.id}`)
       .set(bearer(token))
-      .send({ flavor: [flavorOption("Chocolate")], smallPrice: null });
+      .send({ flavor: [flavorOption("Chocolate")], color: PINK(), smallPrice: null });
     expect(none.status).toBe(400);
 
     const ok = await request(app)
       .post(`/internal/cake-config/${product.id}`)
       .set(bearer(token))
-      .send({ flavor: [flavorOption("Chocolate")], mediumPrice: 55, xlPrice: 130 });
+      .send({ flavor: [flavorOption("Chocolate")], color: PINK(), mediumPrice: 55, xlPrice: 130 });
     expect(ok.status).toBe(201);
     expect(ok.body).toEqual(
       expect.objectContaining({ smallPrice: null, mediumPrice: "55", largePrice: null, xlPrice: "130" })
@@ -131,7 +134,7 @@ describe("cake sizes are priced per size from the product's CakeConfig", () => {
     const created = await request(app)
       .post(`/internal/cake-config/${product.id}`)
       .set(bearer(token))
-      .send({ flavor: [flavorOption("Chocolate")], mediumPrice: 55, xlPrice: 130 });
+      .send({ flavor: [flavorOption("Chocolate")], color: PINK(), mediumPrice: 55, xlPrice: 130 });
     expect(created.status).toBe(201);
     let stored = await prisma.product.findUnique({ where: { id: product.id } });
     expect(Number(stored?.price)).toBe(55);
@@ -146,7 +149,11 @@ describe("cake sizes are priced per size from the product's CakeConfig", () => {
 
     const list = await request(app).get("/internal/products").set(bearer(token));
     const row = list.body.find((p: { id: number }) => p.id === product.id);
-    expect(row.cakeConfig).toEqual({ id: expect.any(Number) });
+    expect(row.cakeConfig).toEqual({
+      id: expect.any(Number),
+      flavor: [expect.objectContaining({ nameEn: "Chocolate" })],
+      color: [expect.objectContaining({ nameEn: "Pink" })],
+    });
   });
 
   it("doesn't let the admin change a configured cake's price by hand", async () => {
@@ -154,7 +161,7 @@ describe("cake sizes are priced per size from the product's CakeConfig", () => {
     await request(app)
       .post(`/internal/cake-config/${product.id}`)
       .set(bearer(token))
-      .send({ flavor: [flavorOption("Chocolate")], smallPrice: 25 });
+      .send({ flavor: [flavorOption("Chocolate")], color: PINK(), smallPrice: 25 });
 
     const changed = await request(app)
       .patch(`/internal/products/${product.id}`)
@@ -185,5 +192,63 @@ describe("cake sizes are priced per size from the product's CakeConfig", () => {
     expect(res.status).toBe(200);
     expect(Number(res.body.price)).toBe(12);
     expect(res.body.cakeConfig).toBeNull();
+  });
+
+  it("requires at least one flavor and one color in a cake config", async () => {
+    const product = await createProduct(categoryId);
+
+    const noFlavor = await request(app)
+      .post(`/internal/cake-config/${product.id}`)
+      .set(bearer(token))
+      .send({ flavor: [], color: PINK(), smallPrice: 25 });
+    expect(noFlavor.status).toBe(400);
+
+    const noColor = await request(app)
+      .post(`/internal/cake-config/${product.id}`)
+      .set(bearer(token))
+      .send({ flavor: [flavorOption("Chocolate")], smallPrice: 25 });
+    expect(noColor.status).toBe(400);
+
+    const ok = await request(app)
+      .post(`/internal/cake-config/${product.id}`)
+      .set(bearer(token))
+      .send({ flavor: [flavorOption("Chocolate")], color: PINK(), smallPrice: 25 });
+    expect(ok.status).toBe(201);
+
+    const clearColors = await request(app)
+      .patch(`/internal/cake-config/${product.id}`)
+      .set(bearer(token))
+      .send({ color: [] });
+    expect(clearColors.status).toBe(400);
+  });
+
+  it("an older config without flavors/colors can't be ordered and must get them on the next save", async () => {
+    const product = await createProduct(categoryId);
+    await createCakeConfigFor(product.id, { flavor: [], color: [] });
+
+    const order = await request(app)
+      .post("/orders")
+      .send({
+        customerName: "Empty Options",
+        customerEmail: `${uniqueName("emptyopts")}@example.com`,
+        items: [
+          { productId: product.id, quantity: 1, cakeConfig: { size: "SMALL", flavorId: "x", colorId: "y" } },
+        ],
+      });
+    expect(order.status).toBe(400);
+    expect(order.body.error).toMatch(/not available to order yet/);
+
+    const pricesOnly = await request(app)
+      .patch(`/internal/cake-config/${product.id}`)
+      .set(bearer(token))
+      .send({ smallPrice: 30 });
+    expect(pricesOnly.status).toBe(400);
+    expect(pricesOnly.body.error).toMatch(/at least one flavor/);
+
+    const fixed = await request(app)
+      .patch(`/internal/cake-config/${product.id}`)
+      .set(bearer(token))
+      .send({ flavor: [flavorOption("Red velvet")], color: PINK(), smallPrice: 30 });
+    expect(fixed.status).toBe(200);
   });
 });

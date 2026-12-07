@@ -16,7 +16,8 @@ const productInclude = {
 // (its price is then derived from them and read-only).
 const productInternalInclude = {
   ...productInclude,
-  cakeConfig: { select: { id: true } },
+  // flavor/color let the admin flag cakes that can't be ordered yet (no options to pick)
+  cakeConfig: { select: { id: true, flavor: true, color: true } },
 } satisfies Prisma.ProductInclude;
 
 // Storefront: only products that are on sale (not archived).

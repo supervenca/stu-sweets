@@ -11,6 +11,10 @@ function withIds<T extends { id?: string }>(options: T[]): Prisma.InputJsonValue
   return options.map((o) => ({ ...o, id: o.id ?? randomUUID() }));
 }
 
+function hasOptions(list: Prisma.JsonValue) {
+  return Array.isArray(list) && list.length > 0;
+}
+
 // For a configured cake, Product.price is the catalog "from" price = its cheapest
 // size. It's derived here on every save, never edited by hand (see updateProduct).
 async function syncFromPrice(tx: Prisma.TransactionClient, config: CakeConfig) {
@@ -105,6 +109,15 @@ export async function updateCakeConfig(productId: number, data: UpdateCakeConfig
   );
   if (prices.every((p) => p == null)) {
     throw new HttpError(400, "Set a price for at least one cake size");
+  }
+
+  // configs saved before flavors/colors became required may have empty lists —
+  // an update that doesn't send them must not keep the cake unorderable silently
+  if (!data.flavor && !hasOptions(config.flavor)) {
+    throw new HttpError(400, "Add at least one flavor");
+  }
+  if (!data.color && !hasOptions(config.color)) {
+    throw new HttpError(400, "Add at least one color");
   }
 
   return prisma.$transaction(async (tx) => {

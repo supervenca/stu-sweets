@@ -174,12 +174,18 @@ function resolveOrderItemCakeConfig(
     throw new HttpError(400, `Product ${product.id} has no cake options configured`);
   }
 
-  const flavor = optionsOf<CakeFlavorOption>(config?.flavor).find((o) => o.id === flavorId);
+  const flavors = optionsOf<CakeFlavorOption>(config?.flavor);
+  const colors = optionsOf<CakeColorOption>(config?.color);
+  if (flavors.length === 0 || colors.length === 0) {
+    throw new HttpError(400, `Product ${product.id} is not available to order yet (no flavors or colors set up)`);
+  }
+
+  const flavor = flavors.find((o) => o.id === flavorId);
   if (!flavor) {
     throw new HttpError(400, `Invalid flavor: ${flavorId}`);
   }
 
-  const color = optionsOf<CakeColorOption>(config?.color).find((o) => o.id === colorId);
+  const color = colors.find((o) => o.id === colorId);
   if (!color) {
     throw new HttpError(400, `Invalid color: ${colorId}`);
   }
