@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CAKE_SIZES } from "../utils/cakeSize.js";
+import { PICKUP_TIMES } from "../utils/pickupTime.js";
 
 // flavorId / colorId / messageColorId — `id` of an option from the product's CakeConfig
 export const cakeConfigSchema = z.object({
@@ -32,7 +33,9 @@ export const createOrderSchema = z.object({
   }, "Phone must have at least 10 digits"),
   comment: z.string().optional(),
   items: z.array(orderItemSchema).min(1, "At least one item is required"),
-  pickupDate: z.string().datetime().optional()
+  pickupDate: z.string().datetime().optional(),
+  // required together with pickupDate when the order has a pickup-slot item (checked in createOrder)
+  pickupTime: z.enum(PICKUP_TIMES).optional(),
 }).strict();
 
 // Схема для обновления заказа (например, изменение статуса)

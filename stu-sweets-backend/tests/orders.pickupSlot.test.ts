@@ -53,10 +53,12 @@ describe("pickup slot requirements on order creation", () => {
         customerEmail: `${uniqueName("validpickup")}@example.com`,
         items: [{ productId: product.id, quantity: 1 }],
         pickupDate: daysFromNowIso(10),
+        pickupTime: "15:00-16:00",
       });
 
     expect(res.status).toBe(201);
     expect(res.body.pickupSlot).toBeTruthy();
+    expect(res.body.pickupTime).toBe("15:00-16:00");
   });
 
   it("rejects a pickup date sooner than minPreparationDays with a 400", async () => {
@@ -70,6 +72,7 @@ describe("pickup slot requirements on order creation", () => {
         customerEmail: `${uniqueName("toosoon")}@example.com`,
         items: [{ productId: product.id, quantity: 1 }],
         pickupDate: daysFromNowIso(1), // minPreparationDays is 2
+        pickupTime: "14:00-15:00",
       });
 
     expect(res.status).toBe(400);
@@ -88,6 +91,7 @@ describe("pickup slot requirements on order creation", () => {
         customerEmail: `${uniqueName("fills")}@example.com`,
         items: [{ productId: product.id, quantity: 3 }],
         pickupDate,
+        pickupTime: "14:00-15:00",
       });
     expect(first.status).toBe(201);
 
@@ -98,8 +102,69 @@ describe("pickup slot requirements on order creation", () => {
         customerEmail: `${uniqueName("over")}@example.com`,
         items: [{ productId: product.id, quantity: 1 }],
         pickupDate,
+        pickupTime: "14:00-15:00",
       });
 
     expect(second.status).toBe(400);
+  });
+
+  it("requires a pickupTime together with the pickupDate", async () => {
+    const category = await createCategory({ requiresPickupSlot: true });
+    const product = await createProduct(category.id, 15);
+
+    const res = await request(app)
+      .post("/orders")
+      .send({
+        customerName: "No Pickup Time",
+        customerEmail: `${uniqueName("nopickuptime")}@example.com`,
+        items: [{ productId: product.id, quantity: 1 }],
+        pickupDate: daysFromNowIso(11),
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/pickup time is required/i);
+  });
+
+  it("rejects a pickupTime that isn't one of the offered intervals", async () => {
+    const category = await createCategory({ requiresPickupSlot: true });
+    const product = await createProduct(category.id, 15);
+
+    const res = await request(app)
+      .post("/orders")
+      .send({
+        customerName: "Bad Pickup Time",
+        customerEmail: `${uniqueName("badpickuptime")}@example.com`,
+        items: [{ productId: product.id, quantity: 1 }],
+        pickupDate: daysFromNowIso(11),
+        pickupTime: "10:00-12:00",
+      });
+
+    expect(res.status).toBe(400);
+  });
+
+  it("ignores pickup date/time for an order without pickup-slot items", async () => {
+    const category = await createCategory({ requiresPickupSlot: false });
+    const product = await createProduct(category.id, 15);
+
+    const res = await request(app)
+      .post("/orders")
+      .send({
+        customerName: "No Pickup Time Needed",
+        customerEmail: `${uniqueName("notimeneeded")}@example.com`,
+        items: [{ productId: product.id, quantity: 1 }],
+        pickupDate: daysFromNowIso(11),
+        pickupTime: "16:00-17:00",
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.pickupSlot).toBeNull();
+    expect(res.body.pickupTime).toBeNull();
+  });
+
+  it("lists the offered pickup intervals publicly", async () => {
+    const res = await request(app).get("/pickup/times");
+
+    expect(res.status).toBe(200);
+    expect(res.body.times).toEqual(["14:00-15:00", "15:00-16:00", "16:00-17:00", "17:00-18:00"]);
   });
 });

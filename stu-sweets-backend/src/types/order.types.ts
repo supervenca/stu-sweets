@@ -1,4 +1,5 @@
 import type { CakeSize } from "@prisma/client";
+import type { PickupTime } from "../utils/pickupTime.js";
 
 export interface OrderItemDto {
   productId: number;
@@ -24,6 +25,7 @@ export interface CreateOrderDto {
   comment?: string;
   items: OrderItemDto[];
   pickupDate?: string; // ISO date
+  pickupTime?: PickupTime; // one of PICKUP_TIMES, required together with pickupDate
 }
 
 export interface UpdateOrderDto {

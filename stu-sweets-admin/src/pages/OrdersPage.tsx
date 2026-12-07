@@ -340,7 +340,7 @@ const OrdersPage = () => {
       render: (_, o) => <b>€{o.total}</b>,
     },
     {
-      title: "Pick-up Date",
+      title: "Pick-up",
       sorter: (a, b) => {
         const aDate = a.pickupSlot?.date
           ? new Date(a.pickupSlot.date).getTime()
@@ -353,9 +353,19 @@ const OrdersPage = () => {
         return aDate - bDate;
       },
       render: (_, o) =>
-        o.pickupSlot
-          ? new Date(o.pickupSlot.date).toLocaleDateString()
-          : "—",
+        o.pickupSlot ? (
+          <>
+            {new Date(o.pickupSlot.date).toLocaleDateString()}
+            {o.pickupTime && (
+              <>
+                <br />
+                {o.pickupTime.replace("-", "–")}
+              </>
+            )}
+          </>
+        ) : (
+          "—"
+        ),
     },
     {
       title: "Actions",

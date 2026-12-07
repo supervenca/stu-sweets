@@ -44,6 +44,8 @@ export interface Order {
     id: number;
     date: string;
   } | null;
+  // pickup interval like "14:00-15:00"; null for older orders / orders without pickup
+  pickupTime?: string | null;
 }
 
 type OrdersState = {

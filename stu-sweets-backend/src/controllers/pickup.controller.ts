@@ -10,6 +10,7 @@ import {
     updateBakerySettings
 } from "../services/pickup.service.js";
 import { HttpError } from "../utils/httpError.js";
+import { PICKUP_TIMES } from "../utils/pickupTime.js";
 import { updateBakerySettingsSchema } from "../schemas/bakerySettings.schema.js";
 import { upsertPickupSlotSchema } from "../schemas/pickup.schema.js";
 
@@ -80,4 +81,8 @@ export async function updateSettingsController(req: Request, res: Response) {
 
   const updated = await updateBakerySettings(data);
   res.json(updated);
+}
+// GET /pickup/times — the pickup intervals the storefront offers (same list every day)
+export function getPickupTimesController(req: Request, res: Response) {
+  res.json({ times: PICKUP_TIMES });
 }

@@ -142,6 +142,9 @@ model Order {
   customerPhone String?
   clientId      Int?
   pickupSlotId  Int?
+  // Chosen pickup interval, e.g. "14:00-15:00" (one of PICKUP_TIMES in src/utils/pickupTime.ts).
+  // Set only when the order has a pickup date; null for older orders and orders without pickup.
+  pickupTime    String?
   invoices      Invoice[]   @relation("OrderToInvoice")
   client        Client?     @relation(fields: [clientId], references: [id])
   pickupSlot    PickupSlot? @relation(fields: [pickupSlotId], references: [id])

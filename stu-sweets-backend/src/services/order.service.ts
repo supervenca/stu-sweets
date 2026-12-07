@@ -63,6 +63,7 @@ const publicOrderSelect = {
   customerEmail: true,
   customerPhone: true,
   pickupSlot: { select: { date: true } },
+  pickupTime: true,
   items: {
     select: {
       id: true,
@@ -277,6 +278,10 @@ export async function createOrder(data: CreateOrderDto) {
         throw new HttpError(400, "Pickup date is required");
       }
 
+      if (!data.pickupTime) {
+        throw new HttpError(400, "Pickup time is required");
+      }
+
       const date = new Date(data.pickupDate);
 
       if (isNaN(date.getTime())) {
@@ -346,6 +351,8 @@ export async function createOrder(data: CreateOrderDto) {
         comment: data.comment ?? null,
         total,
         pickupSlotId,
+        // date and time only make sense for orders with a pickup-slot item
+        pickupTime: requiresPickup ? data.pickupTime : null,
         clientId: client.id,
         items: {
           create: itemsData,
