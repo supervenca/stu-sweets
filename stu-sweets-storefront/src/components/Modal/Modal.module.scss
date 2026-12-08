@@ -1,0 +1,87 @@
+// Figma: Cart / Added confirmation, Cart / Remove confirmation, Product / Size guide (Device=Desktop).
+
+.dialog {
+  margin: auto; // centred (the global reset sets margin: 0 on everything)
+  max-width: calc(100vw - 2 * var(--spacing-4));
+  max-height: calc(100dvh - 2 * var(--spacing-4));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  overflow: auto;
+
+  &::backdrop {
+    background: rgb(34 34 34 / 50%);
+  }
+}
+
+.s {
+  width: 480px;
+}
+
+.m {
+  width: 560px;
+}
+
+.l {
+  width: 760px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  padding: var(--spacing-8);
+}
+
+.l .panel {
+  gap: var(--spacing-4);
+}
+
+.heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-4);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font: var(--type-commerce-title);
+  color: var(--text);
+}
+
+// 24px icon with a 44px hit area that doesn't push the title down.
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--size-control-m);
+  height: var(--size-control-m);
+  margin: -8px -10px -8px 0;
+  border-radius: var(--radius-md);
+  color: var(--text);
+
+  svg {
+    width: var(--size-icon-l);
+    height: var(--size-icon-l);
+  }
+
+  &:hover {
+    color: var(--accent-hover);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.actions {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--spacing-3);
+}

@@ -1,0 +1,107 @@
+// UI Kit → Product Card, Type=Cake: surface, 1px border, radius 4, padding 12, gap 12.
+// Hover: border accent, price button accent-hover.
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  transition: border-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: var(--focus-ring);
+  }
+}
+
+// Design: full card width × 268px (not square).
+.image {
+  height: 268px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+// Title area is 2 lines high (56px) in the design, so price buttons line up across a row.
+.title {
+  display: -webkit-box;
+  min-height: 56px;
+  overflow: hidden;
+  font: var(--type-commerce-title);
+  color: var(--text);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+// Looks like Button Primary M (it's part of the card link, not a separate button).
+.price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--size-control-m);
+  margin-top: auto;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  font: var(--type-label);
+  color: var(--on-accent);
+  transition: background-color 0.15s ease;
+
+  .card:hover & {
+    background: var(--accent-hover);
+  }
+}
+
+// ---------- Loading ----------
+.skeleton {
+  pointer-events: none;
+
+  &:hover {
+    border-color: var(--border);
+  }
+}
+
+.lineTitle,
+.lineShort,
+.linePrice {
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.lineTitle {
+  width: 70%;
+  height: 28px;
+}
+
+.lineShort {
+  width: 45%;
+  height: 24px;
+}
+
+.linePrice {
+  height: var(--size-control-m);
+  margin-top: auto;
+  border-radius: var(--radius-md);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton .image,
+  .lineTitle,
+  .lineShort,
+  .linePrice {
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}

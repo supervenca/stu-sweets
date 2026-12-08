@@ -1,7 +1,13 @@
-import { useTranslation } from 'react-i18next'
-import PagePlaceholder from '@/components/PagePlaceholder/PagePlaceholder'
+import Bestsellers from './Bestsellers'
+import HeroBanner from './HeroBanner'
+import PickupMap from './PickupMap'
 
 export default function HomePage() {
-  const { t } = useTranslation()
-  return <PagePlaceholder title={t('common.home')} />
+  return (
+    <>
+      <HeroBanner />
+      <Bestsellers />
+      <PickupMap />
+    </>
+  )
 }

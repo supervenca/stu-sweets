@@ -20,6 +20,15 @@ export const ru = {
     quantity: 'Количество',
     decreaseQuantity: 'Уменьшить количество',
     increaseQuantity: 'Увеличить количество',
+    close: 'Закрыть',
+    loadError: 'Не удалось загрузить данные. Проверьте подключение и попробуйте ещё раз.',
+    retry: 'Повторить',
+    breadcrumbs: 'Вы здесь',
+    previous: 'Назад',
+    next: 'Вперёд',
+    loading: 'Загрузка…',
+    goToCart: 'Перейти в корзину',
+    cancel: 'Отмена',
   },
   header: {
     deliveryAndPayment: 'Доставка и оплата',
@@ -41,12 +50,23 @@ export const ru = {
     copyright: '© {{year}} Stu Sweets. Все права защищены.',
   },
   home: {
+    // Banner text is fixed on the storefront; only the image comes from the admin (2026-12-02)
+    heroTitle: 'Специальное\nпредложение',
+    heroText: 'Индивидуальные торты и десерты ручной работы —\nдля событий, которые заслуживают тишины и вкуса, а не суеты',
+    heroCta: 'Сделать заказ',
+    slide: 'Слайд {{current}} из {{total}}',
+    map: 'Карта: как нас найти',
     bestsellers: 'Бестселлеры',
     bestsellersSubtitle:
       'Десерты, которые чаще всего выбирают наши гости для главных событий сезона.',
   },
+  contacts: {
+    pickupAddress: 'ж.к. Стрелбище, ул. „Котленски проход“ 20, 1408 София',
+  },
   catalog: {
     title: 'Каталог',
+    categories: 'Категории',
+    empty: 'В этой категории пока нет товаров.',
   },
   product: {
     title: 'Товар',
@@ -68,13 +88,50 @@ export const ru = {
     orderComment: 'Комментарий к заказу',
     commentPlaceholder: 'Ваши пожелания, надписи, особые детали…',
     dontForget: 'Не забудьте заказать',
+    sizeGuideLink: 'Как выбрать размер?',
+    addedTitle: 'Товар добавлен в корзину',
+    photoOf: 'фото {{current}} из {{total}}',
+    previousPhoto: 'Предыдущее фото',
+    nextPhoto: 'Следующее фото',
+    inscriptionRequired: 'Введите текст надписи или снимите галочку',
+    saveChanges: 'Сохранить изменения',
+    notAvailable: 'Этот торт пока нельзя заказать на сайте. Напишите нам — поможем с заказом.',
   },
-  // API size codes → customer-facing names (shared/utils/cakeSize.ts)
-  cakeSizes: {
+  // Size guide modal («Как выбрать размер?»)
+  sizeGuide: {
+    title: 'Размеры тортов',
+    dimensions: 'Диаметр {{diameter}} см · высота {{height}} см',
+    ok: 'Понятно',
+    cm: '{{value}} см',
+    cmUnit: 'см',
+  },
+  // Size names in the size guide (chips show cakeSizes)
+  cakeSizeNames: {
     SMALL: 'Бенто',
+    MEDIUM: 'Средний',
+    LARGE: 'Большой',
+    XL: 'На большую компанию',
+  },
+  // Size chips on the product page: number of pieces (RU куски, BG парчета, EN servings — decided 2026-12-08).
+  // API codes: shared/utils/cakeSize.ts
+  cakeSizes: {
+    SMALL: '2–3 куска',
     MEDIUM: '8–10 кусков',
     LARGE: '16 кусков',
     XL: '22 куска',
+  },
+  pickup: {
+    availableTimes: 'Доступное время самовывоза',
+    chooseAvailableDate: 'Выберите доступную дату',
+    dateRequired: 'Выберите дату самовывоза',
+    timeRequired: 'Выберите время самовывоза',
+    dateUnavailable: 'Эта дата больше недоступна — выберите другую',
+    previousMonth: 'Предыдущий месяц',
+    nextMonth: 'Следующий месяц',
+    otherDateTitle: 'В корзине заказ на другую дату',
+    otherDateText: 'В корзине уже есть заказ на {{date}}. Чтобы заказать торт на другую дату, оформите его отдельным заказом.',
+    timeConflictTitle: 'Какое время самовывоза оставить?',
+    timeConflictText: 'В корзине уже есть торт на {{date}}, {{time}}. Весь заказ забирают за один раз — выберите время для всего заказа. Его можно будет поменять при оформлении.',
   },
   cart: {
     title: 'Корзина',
@@ -96,6 +153,14 @@ export const ru = {
     total: 'Итого',
     toCheckout: 'Перейти к оформлению',
     nextStepHint: 'Контактные данные и подтверждение заказа — на следующем шаге.',
+    comment: 'Комментарий: {{value}}',
+    empty: 'В корзине пока ничего нет',
+    emptyHint: 'Загляните в каталог — там торты и десерты на любой повод.',
+    removeQuestion: 'Вы точно хотите удалить товар?',
+    removeItem: 'Удалить: {{name}}',
+    unavailable: 'Этот товар больше недоступен. Удалите его, чтобы оформить заказ.',
+    optionsChanged: 'Варианты этого торта изменились. Выберите параметры заново.',
+    fixProblems: 'В корзине есть товары, которые нельзя заказать. Удалите их или измените параметры.',
   },
   checkout: {
     title: 'Оформление заказа',

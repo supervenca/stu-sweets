@@ -63,3 +63,21 @@ h5,
 h6 {
   font: inherit;
 }
+
+// An open modal (<dialog>) — the page behind it doesn't scroll.
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+// Text for screen readers only (e.g. a cake's dimensions next to the size diagram).
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

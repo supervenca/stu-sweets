@@ -15,6 +15,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../auth/auth.store";
 import { useResponsive } from "../shared/responsive";
+import dashboardCake from "../assets/dashboard_cake.jpg";
 
 const { Title, Text } = Typography;
 
@@ -123,8 +124,8 @@ const DashboardPage = () => {
           </div>
 
           <img
-            src="https://images.unsplash.com/photo-1559620192-032c4bc4674e"
-            alt="cupcake"
+            src={dashboardCake}
+            alt=""
             style={{
               width: 160,
               borderRadius: 12,

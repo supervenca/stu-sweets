@@ -1,0 +1,99 @@
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.photo {
+  position: relative;
+  height: 640px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+
+  > img,
+  > div {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control-m);
+  height: var(--size-control-m);
+  border-radius: var(--radius-full);
+  background: var(--surface-transparent);
+  color: var(--text);
+  transform: translateY(-50%);
+  transition: background-color 0.15s ease;
+
+  svg {
+    width: var(--size-icon-l);
+    height: var(--size-icon-l);
+  }
+
+  &:hover {
+    background: var(--surface);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.prev {
+  left: var(--spacing-4);
+}
+
+.next {
+  right: var(--spacing-4);
+}
+
+.thumbnails {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumbnail {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  // 2px accent frame drawn over the photo
+  &[aria-current]::after {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--accent);
+    border-radius: inherit;
+    content: '';
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  svg {
+    width: 28px;
+    height: 28px;
+  }
+}

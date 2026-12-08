@@ -1,0 +1,84 @@
+$gap: 28px;
+
+.section {
+  padding-block: 60px;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8);
+}
+
+.title {
+  font: var(--type-desktop-header);
+  letter-spacing: var(--tracking-display);
+  color: var(--accent);
+}
+
+.subtitle {
+  max-width: 320px;
+  font: var(--type-small);
+  color: var(--text);
+}
+
+.carousel {
+  position: relative;
+}
+
+.scroller {
+  display: grid;
+  grid-auto-columns: calc((100% - 2 * #{$gap}) / 3);
+  grid-auto-flow: column;
+  gap: $gap;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > * {
+    scroll-snap-align: start;
+  }
+}
+
+.skeleton {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: var(--surface-muted);
+}
+
+.arrow {
+  position: absolute;
+  // card width / 2 − half the button = centre of the square photo
+  top: calc((min(100vw - 2 * var(--spacing-4), var(--size-content)) - 2 * #{$gap}) / 6 - var(--size-control-m) / 2);
+}
+
+.prev {
+  left: -64px;
+}
+
+.next {
+  right: -64px;
+}
+
+// Not enough room outside the column → arrows go on top of the photos' edges.
+@media (max-width: 1379px) {
+  .prev {
+    left: var(--spacing-2);
+  }
+
+  .next {
+    right: var(--spacing-2);
+  }
+}

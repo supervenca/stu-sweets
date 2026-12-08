@@ -2,10 +2,10 @@ import type { Lang } from '@/i18n/languages'
 import type { DecimalString } from '@/types/api.types'
 
 // Number/date formatting per page language. In components use the bound
-// versions from `useFormat()` (i18n/useFormat.ts).
+// versions from `useLocalized()` (i18n/useLocalized.ts).
 
 // Locale used for number/date formatting. en-GB: "€30", "12 December 2026".
-const LOCALE: Record<Lang, string> = { bg: 'bg-BG', en: 'en-GB', ru: 'ru-RU' }
+export const LOCALE: Record<Lang, string> = { bg: 'bg-BG', en: 'en-GB', ru: 'ru-RU' }
 
 /** API Decimal ("30" / "30.5") → number; null/empty → null */
 export function toPrice(value: DecimalString | number | null | undefined): number | null {
@@ -49,7 +49,7 @@ export function formatDate(value: string, lang: Lang): string {
   )
 }
 
-/** "14:00-15:00" (API) → "14:00–15:00" (en dash, as in the design) */
+/** "14:00-15:00" (API) → "14:00–15:00" (en dash, as in the design; word joiners keep it on one line) */
 export function formatPickupTime(value: string): string {
-  return value.replace('-', '–')
+  return value.replace('-', '\u2060–\u2060')
 }

@@ -8,6 +8,7 @@ import { LANG_NAMES, SUPPORTED_LANGS } from '@/i18n/languages'
 import { useLang, useLocalizedPath } from '@/i18n/useLang'
 import { useLocalized } from '@/i18n/useLocalized'
 import { useSwitchLanguage } from '@/i18n/useSwitchLanguage'
+import { useCartStore } from '@/stores/cart.store'
 import { useCategoryTree, useProduct } from '@/queries/catalog.queries'
 import { CONTACTS } from '@/shared/config/contacts'
 import s from './Header.module.scss'
@@ -23,6 +24,8 @@ export default function Header() {
   const l = useLocalized()
   const switchLanguage = useSwitchLanguage()
   const tree = useCategoryTree()
+  // Pieces in the cart → badge on the basket icon (built from design tokens, not drawn in the design).
+  const cartCount = useCartStore((state) => state.lines.reduce((sum, line) => sum + line.quantity, 0))
 
   // Current section → highlight its category and subcategory.
   const catalogMatch = useMatch('/:lang/catalog/:subCategoryId')
@@ -66,8 +69,17 @@ export default function Header() {
               onSelect: () => switchLanguage(code),
             }))}
           />
-          <Link to={localize('/cart')} className={s.iconLink} aria-label={t('header.cart')}>
+          <Link
+            to={localize('/cart')}
+            className={`${s.iconLink} ${s.cart}`}
+            aria-label={cartCount > 0 ? `${t('header.cart')} (${cartCount})` : t('header.cart')}
+          >
             <BasketIcon className={s.icon} aria-hidden />
+            {cartCount > 0 && (
+              <span className={s.badge} aria-hidden>
+                {cartCount > 99 ? '99+' : cartCount}
+              </span>
+            )}
           </Link>
         </div>
       </div>

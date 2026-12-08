@@ -1,0 +1,100 @@
+.stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 650px;
+  overflow: hidden;
+  background: var(--text); // dark while the image loads, so the light text stays readable
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+
+  &[data-active] {
+    opacity: 1;
+  }
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 8, 6, 0.36);
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 40px;
+  padding: 0 40px 72px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--background);
+  white-space: pre-line; // line breaks from the translation text, as in the design
+}
+
+.title {
+  font: var(--type-desktop-hero);
+  letter-spacing: var(--tracking-display);
+}
+
+.lead {
+  font: var(--type-body);
+}
+
+// ---------- Slider / Pagination: active 18×6, others 6×6 at 50% ----------
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  height: 60px;
+}
+
+.dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 24px; // bigger click area than the 6px dot
+  border-radius: var(--radius-full);
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  opacity: 0.5;
+  transition:
+    width 0.3s ease,
+    opacity 0.3s ease;
+
+  .dot[aria-current] & {
+    width: 18px;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .indicator {
+    transition: none;
+  }
+}

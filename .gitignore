@@ -34,3 +34,6 @@ comment.txt
 
 # Figma design
 stu-sweets-design-export/*
+
+# VS Code settings
+.vscode/*

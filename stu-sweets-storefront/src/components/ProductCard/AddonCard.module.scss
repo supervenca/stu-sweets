@@ -1,0 +1,52 @@
+// UI Kit → Product Card, Type=Additional item: 292 wide, padding 12, gap 12;
+// photo 268 high; title Commerce/Title; price UI/Action accent; Button Primary M.
+// Hover (whole card): accent border.
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  transition: border-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+}
+
+.image {
+  display: block;
+  height: 268px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.title {
+  font: var(--type-commerce-title);
+  color: var(--text);
+}
+
+.titleLink {
+  &:hover {
+    color: var(--accent-hover);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-radius: 2px;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.price {
+  font: var(--type-action);
+  color: var(--accent);
+}
+
+.button {
+  margin-top: auto;
+}

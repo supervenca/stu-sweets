@@ -1,0 +1,14 @@
+// Product page: two fields in a row, 24px apart. Modal: one under another, 16px apart.
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-6);
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}

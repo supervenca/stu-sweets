@@ -46,15 +46,6 @@ export const router = createBrowserRouter([
           { path: 'legal', element: <LegalPage /> },
           // Feedback form — not in the menus; opened via the "Написать нам" button on the FAQ page.
           { path: 'feedback', element: <FeedbackPage /> },
-          // Dev-only component showcase; the branch is removed from production builds.
-          ...(import.meta.env.DEV
-            ? [
-                {
-                  path: 'ui-kit',
-                  lazy: async () => ({ Component: (await import('@/pages/UiKitPage/UiKitPage')).default }),
-                },
-              ]
-            : []),
           { path: '*', element: <NotFoundPage /> },
         ],
       },

@@ -1,0 +1,160 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+  padding-block: var(--spacing-8) var(--spacing-16);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+}
+
+.title {
+  font: var(--type-heading-page);
+  color: var(--text);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 752fr) minmax(0, 440fr);
+  gap: var(--spacing-12);
+  align-items: start;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  min-width: 0;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+// Card surface: Cart Item, «Самовывоз», «Ваш заказ» — surface, 1px border, radius 4, padding 24.
+.box,
+.item {
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+// Cart Item: 16px between rows
+.item {
+  gap: var(--spacing-4);
+}
+
+.itemActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+}
+
+.edit {
+  align-self: flex-start;
+}
+
+.problem {
+  font: var(--type-small);
+  color: var(--error);
+}
+
+// «Самовывоз»: 16px between rows; date | time 16px apart
+.box {
+  gap: var(--spacing-4);
+}
+
+.boxTitle {
+  font: var(--type-heading-group);
+  color: var(--text);
+}
+
+.pickupFields {
+  gap: var(--spacing-4);
+}
+
+.address {
+  font: var(--type-small);
+  color: var(--text-muted);
+}
+
+// «Ваш заказ»: 24px between rows, stays in view while scrolling a long cart
+.summary {
+  position: sticky;
+  top: var(--spacing-6);
+  gap: var(--spacing-6);
+}
+
+.rows {
+  display: contents;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  color: var(--text);
+
+  dd {
+    margin: 0;
+    white-space: nowrap;
+  }
+}
+
+.totalRow {
+  dt {
+    font: var(--type-commerce-title);
+  }
+
+  dd {
+    font: var(--type-commerce-price);
+  }
+}
+
+.hint {
+  font: var(--type-small);
+  color: var(--text-muted);
+}
+
+// ---------- Empty / loading ----------
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-4);
+}
+
+.emptyTitle {
+  font: var(--type-heading-group);
+}
+
+.emptyButton {
+  margin-top: var(--spacing-4);
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  font: var(--type-small);
+  color: var(--text-muted);
+}
+
+.spinner {
+  width: var(--size-icon-m);
+  height: var(--size-icon-m);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

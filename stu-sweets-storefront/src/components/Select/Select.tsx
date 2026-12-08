@@ -23,6 +23,8 @@ type Props<V extends string> = {
   disabled?: boolean
   /** Icon at the start of the box (24px), e.g. calendar / clock */
   leadingIcon?: ReactNode
+  /** Muted caption at the top of the open panel (Dropdown / Time panel: «Доступное время самовывоза») */
+  panelTitle?: ReactNode
   /** Adds a hidden <input name=… value=…> for plain form submits */
   name?: string
   id?: string
@@ -45,6 +47,7 @@ export default function Select<V extends string>({
   required,
   disabled = false,
   leadingIcon,
+  panelTitle,
   name,
   id,
   className,
@@ -181,6 +184,11 @@ export default function Select<V extends string>({
         </button>
 
         <ul id={listboxId} className={s.panel} role="listbox" aria-labelledby={labelId} hidden={!open}>
+          {panelTitle && (
+            <li className={s.panelTitle} role="presentation" aria-hidden>
+              {panelTitle}
+            </li>
+          )}
           {options.map((option, index) => (
             <li
               key={option.value}

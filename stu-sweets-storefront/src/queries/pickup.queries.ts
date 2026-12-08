@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { pickupApi } from '@/api/pickup.api'
 
 export const pickupKeys = {
@@ -27,4 +28,18 @@ export function usePickupTimes({ enabled = true } = {}) {
     staleTime: Infinity,
     enabled,
   })
+}
+
+/**
+ * Days a customer can pick (`isAvailable`) as a Set of "YYYY-MM-DD" + the last calendar day.
+ * `days` is undefined while the calendar loads.
+ */
+export function useAvailablePickupDays({ enabled = true } = {}) {
+  const calendar = usePickupCalendar({ enabled })
+  const data = calendar.data
+  const days = useMemo(
+    () => (data ? new Set(data.filter((day) => day.isAvailable).map((day) => day.date)) : undefined),
+    [data],
+  )
+  return { ...calendar, days, maxDay: data?.at(-1)?.date }
 }

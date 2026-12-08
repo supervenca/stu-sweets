@@ -52,6 +52,27 @@
   }
 }
 
+.cart {
+  position: relative;
+}
+
+// Number of pieces in the cart: accent circle over the top-right corner of the basket.
+// Not in the design — built from its tokens (accent / on-accent, 600 weight).
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border: 2px solid var(--background); // separates the circle from the icon
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 10px/16px var(--font-text);
+  text-align: center;
+}
+
 .icon,
 .social {
   width: var(--size-icon-l);
