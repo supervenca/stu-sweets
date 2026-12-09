@@ -1,6 +1,3 @@
-// Shared styles for Checkbox.tsx and Radio.tsx (UI Kit → Choice Control + Indicators).
-// Row: min-height 44, gap 12, Text/Small. Indicator: 20×20.
-
 .choice {
   position: relative;
   display: inline-flex;
@@ -108,4 +105,9 @@
   border-color: var(--accent);
   background: var(--accent);
   opacity: 0.45;
+}
+
+// Error (checkout consent not accepted): red indicator border
+.input[aria-invalid='true']:not(:checked) + .indicator {
+  border-color: var(--error);
 }

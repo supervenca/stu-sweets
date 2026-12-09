@@ -4,8 +4,14 @@ import { getImageUrl } from '@/shared/utils/imageUrl'
 import type { Product } from '@/types/api.types'
 import s from './ProductImage.module.scss'
 
+/** What the photo needs: images (only `imageUrl` is used — placed orders return just that) + category for the placeholder */
+export type ProductImageSource = {
+  images: { imageUrl: string }[]
+  category: Product['category'] | null
+}
+
 type Props = {
-  product: Pick<Product, 'images' | 'category'>
+  product: ProductImageSource
   /** Which photo of the product (gallery); default the first one */
   index?: number
   /** Decorative in cards (the name is right below); pass a text for the product page gallery */

@@ -7,9 +7,6 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   ref?: Ref<HTMLInputElement>
 }
 
-// UI Kit → Choice Control, Type=Checkbox (+ Checkbox / Indicator).
-// A real <input type="checkbox"> is kept for keyboard/screen readers and
-// visually replaced by the 20px indicator.
 export default function Checkbox({ label, className, ref, ...inputProps }: Props) {
   return (
     <label className={className ? `${s.choice} ${className}` : s.choice}>

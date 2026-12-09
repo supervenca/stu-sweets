@@ -11,6 +11,11 @@ type Props = {
   showClose?: boolean
   /** Panel width from the design: s = 480 (confirmations), m = 560 (added to cart), l = 760 (size guide) */
   size?: 's' | 'm' | 'l'
+  /**
+   * Let dropdowns (calendar, time list) hang out of the panel instead of being cut off by it.
+   * Only for short modals that always fit the screen (Checkout / Edit pickup).
+   */
+  overflowVisible?: boolean
   children: ReactNode
 }
 
@@ -20,7 +25,7 @@ type Props = {
 // Built on the native <dialog>: focus moves inside and stays there, Esc closes,
 // the rest of the page is inert for screen readers. A click on the dimmed area closes too.
 // TODO: mobile variant (bottom sheet) — waits for the mobile design approval.
-export default function Modal({ open, onClose, title, showClose = false, size = 's', children }: Props) {
+export default function Modal({ open, onClose, title, showClose = false, size = 's', overflowVisible = false, children }: Props) {
   const { t } = useTranslation()
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -35,7 +40,7 @@ export default function Modal({ open, onClose, title, showClose = false, size = 
   return (
     <dialog
       ref={ref}
-      className={`${s.dialog} ${s[size]}`}
+      className={[s.dialog, s[size], overflowVisible && s.overflowVisible].filter(Boolean).join(' ')}
       aria-labelledby={titleId}
       // Esc: keep React state in charge of closing
       onCancel={(event) => {

@@ -155,25 +155,6 @@
   }
 }
 
-// UI Kit → Notice: surface, 1px border, radius 4, padding 16, info icon 24, Text/Small muted
-.notice {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
-  padding: var(--spacing-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  font: var(--type-small);
-  color: var(--text-muted);
-}
-
-.noticeIcon {
-  flex-shrink: 0;
-  width: var(--size-icon-l);
-  height: var(--size-icon-l);
-}
-
 .modalText {
   color: var(--text-muted);
 }

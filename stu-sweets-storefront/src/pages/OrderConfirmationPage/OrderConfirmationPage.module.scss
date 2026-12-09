@@ -1,0 +1,46 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  padding-block: var(--spacing-8) var(--spacing-16);
+}
+
+.outcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  width: 100%;
+  max-width: 800px;
+  margin-inline: auto;
+}
+
+.statusText {
+  font: var(--type-body);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  font: var(--type-small);
+  color: var(--text-muted);
+}
+
+.spinner {
+  width: var(--size-icon-m);
+  height: var(--size-icon-m);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

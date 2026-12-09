@@ -180,11 +180,38 @@ export const ru = {
     consent:
       'Я ознакомлен(а) и согласен(а) с <terms>Условиями использования</terms> и <privacy>Политикой конфиденциальности</privacy>.',
     submit: 'Подтвердить заказ',
+    // Order Summary → «Pickup slot»
+    pickupSlotDate: 'Самовывоз · {{date}}',
+    pickupSlotTime: '{{time}} · София',
+    pickupNotSelected: 'Самовывоз · дата и время не выбраны',
+    pickupRequired: 'Выберите дату и время самовывоза',
+    // Checkout / Edit pickup
+    editPickupText: 'Проверьте дату и время получения заказа',
+    save: 'Сохранить',
+    nameRequired: 'Введите имя',
+    phoneRequired: 'Введите телефон',
+    phoneInvalid: 'Введите номер полностью, например +359 88 123 4567',
+    emailRequired: 'Введите email',
+    emailInvalid: 'Проверьте email, например anna@example.com',
+    consentRequired: 'Чтобы оформить заказ, примите условия',
+    backToCart: 'Вернуться в корзину',
+    // Line comments from the product page, merged into the order comment
+    itemComments: 'Комментарии к товарам:',
+    // «Ошибка оформления заказа»
+    errorTitle: 'Не удалось оформить заказ',
+    errorText: 'Проверьте данные и попробуйте ещё раз.',
+    errorNetwork: 'Не удалось связаться с сервером. Проверьте подключение и попробуйте ещё раз.',
+    errorTooMany: 'Слишком много заказов за короткое время. Попробуйте позже или позвоните нам: {{phone}}.',
+    errorContactUs: 'Оформить этот заказ на сайте не получилось. Позвоните или напишите нам: {{phone}}.',
+    errorPickupNotice: 'При повторной попытке проверьте доступность выбранного времени.',
+    orderData: 'Данные заказа',
+    backToCheckout: 'Вернуться к оформлению',
   },
   orderConfirmation: {
     breadcrumb: 'Заказ оформлен',
     title: 'Спасибо! Заказ оформлен',
     orderNumber: 'Заказ № {{number}}',
+    nextSteps: 'Мы проверим заказ и пришлём подтверждение и реквизиты для оплаты на {{email}}.',
   },
   pages: {
     delivery: 'Доставка и оплата',

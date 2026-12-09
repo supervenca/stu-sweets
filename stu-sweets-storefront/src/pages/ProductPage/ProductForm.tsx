@@ -6,6 +6,7 @@ import AddedToCartModal from '@/components/AddedToCartModal/AddedToCartModal'
 import { Button, ButtonLink } from '@/components/Button/Button'
 import Checkbox from '@/components/ChoiceControl/Checkbox'
 import Radio from '@/components/ChoiceControl/Radio'
+import Notice from '@/components/Notice/Notice'
 import Modal, { ModalActions } from '@/components/Modal/Modal'
 import OptionChip from '@/components/OptionChip/OptionChip'
 import PickupFields, { type PickupErrors } from '@/components/PickupFields/PickupFields'
@@ -177,10 +178,7 @@ export default function ProductForm({ product, config, editLine }: Props) {
         </section>
 
         {isCake && !orderable && (
-          <p className={s.notice} role="status">
-            <InfoCircleIcon className={s.noticeIcon} aria-hidden />
-            {t('product.notAvailable')}
-          </p>
+          <Notice>{t('product.notAvailable')}</Notice>
         )}
 
         {isCake && orderable && config && (

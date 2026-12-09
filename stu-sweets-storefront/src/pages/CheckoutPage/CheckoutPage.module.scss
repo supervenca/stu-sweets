@@ -1,0 +1,201 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  padding-block: var(--spacing-8) var(--spacing-16);
+}
+
+.title {
+  font: var(--type-heading-page);
+  color: var(--text);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 752fr) minmax(0, 440fr);
+  gap: var(--spacing-12);
+  align-items: start;
+}
+
+// Checkout form: sections 24px apart
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  min-width: 0;
+}
+
+// «Контактные данные» / «Самовывоз»: heading + fields 16px apart; «Оплата»: 12px
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.payment {
+  gap: var(--spacing-3);
+}
+
+.sectionTitle {
+  font: var(--type-heading-group);
+  color: var(--text);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.consent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.inlineLink {
+  color: var(--accent);
+  text-decoration: underline;
+
+  &:hover {
+    color: var(--accent-hover);
+  }
+}
+
+.error {
+  font: var(--type-small);
+  color: var(--error);
+}
+
+// ---------- Order Summary ----------
+.box {
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.summary {
+  position: sticky;
+  top: var(--spacing-6);
+  gap: var(--spacing-6);
+}
+
+.boxTitle {
+  font: var(--type-heading-group);
+  color: var(--text);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Pickup slot: surface-muted, radius 8, padding 16, gap 16 (drawn so in the design)
+.pickupSlot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4);
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+
+.pickupSlotDate {
+  font: var(--type-label);
+  color: var(--text);
+}
+
+.pickupSlotTime {
+  font: var(--type-caption);
+  color: var(--text-muted);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  font: var(--type-small);
+  color: var(--text);
+
+  dd {
+    margin: 0;
+    white-space: nowrap;
+  }
+}
+
+.totalRow {
+  align-items: center;
+
+  dt {
+    font: var(--type-commerce-title);
+  }
+
+  dd {
+    font: var(--type-commerce-price);
+    color: var(--accent);
+  }
+}
+
+// ---------- Edit pickup modal ----------
+.modalText {
+  margin-top: calc(-1 * var(--spacing-4)); // 8px under the title, as in the design (panel gap is 24)
+  color: var(--text-muted);
+}
+
+.address {
+  font: var(--type-small);
+  color: var(--text-muted);
+}
+
+// ---------- Order error (also used by the confirmation page layout) ----------
+.outcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  width: 100%;
+  max-width: 800px;
+  margin-inline: auto;
+}
+
+.statusText {
+  font: var(--type-body);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+// ---------- Loading ----------
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  font: var(--type-small);
+  color: var(--text-muted);
+}
+
+.spinner {
+  width: var(--size-icon-m);
+  height: var(--size-icon-m);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

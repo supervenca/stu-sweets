@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import ProductImage from '@/components/ProductImage/ProductImage'
-import type { Product } from '@/types/api.types'
+import type { ProductImageSource } from '@/components/ProductImage/ProductImage'
 import s from './OrderItem.module.scss'
 
 type Props = {
   /** For the photo (placeholder icon by category if there is none) */
-  product: Pick<Product, 'images' | 'category'> | undefined
+  product: ProductImageSource | undefined
   title: string
   /** Link to the product page (cart); plain text in modals */
   to?: string
